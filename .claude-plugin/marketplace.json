@@ -1,0 +1,13 @@
+{
+  "name": "amplify-activities-skill",
+  "owner": {
+    "name": "violindrumplay-oss"
+  },
+  "plugins": [
+    {
+      "name": "amplify-activities",
+      "source": "./",
+      "description": "Amplify Classroom(구 데스모스) Activity Builder 액티비티를 Claude가 설계하고 CL·그래프 수식을 짜서 편집기에 넣고 미리보기로 시험까지 하도록 돕는 스킬"
+    }
+  ]
+}
