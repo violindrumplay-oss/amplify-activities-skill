@@ -33,7 +33,7 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 | 폴리패드 | 타일·도형 조작 | polypad.md |
 | 폴리그래프 | 짝과 예/아니오 질문으로 카드 찾기 | polygraph.md (16장 JSON 생성, 카드 계산기 제한과 그림 카드, 학생 진행, 대시보드 기록, 카드 설계·'쉬운 카드' 막기, 성찰 질문 기본 영어 → 한국어로 바꾸는 법) |
 | 그 밖의 컴포넌트 (카드 정렬, 그림판 등) | | desmos-activity-guide.md, cl_manual |
-| 계산기 링크 활동 (Activity Builder 밖) | 다른 학습 플랫폼 활동에 Desmos 그래핑·3D·행렬·공학용 계산기 링크를 주고, 학생이 조작한 화면을 스크린샷으로 내게 할 때 | graphing-calculator.md (도구 고르기, 입력식 함정, 목록·난수·분포 함수, 미리 만든 2D·3D 그래프 저장·공유, 학습 안내 본보기, 스크린샷 채점 설계, 브라우저 시험) |
+| 계산기 링크 활동 (Activity Builder 밖) | 다른 학습 플랫폼 활동에 Desmos 그래핑·3D·행렬·공학용 계산기·기하학 도구 링크를 주고, 학생이 조작한 화면을 스크린샷으로 내게 할 때 | graphing-calculator.md (도구 고르기, 입력식 함정, 목록·난수·분포 함수, 미리 만든 2D·3D 그래프 저장·공유, 학습 안내 본보기, 스크린샷 채점 설계, 브라우저 시험) |
 
 ## 2. 설계 (사용자와 정할 것)
 - 화면 목록(화면마다 무엇을 보고 무엇을 답하는지), 답 형태(정수·분수·식·글자·선택), 학생에게 정답 여부를 보여 줄지, 계산기 허용, 작업할 액티비티 링크.
@@ -95,7 +95,7 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 | references/editor-automation.md | 화면 JSON copy/paste·컴포넌트 JSON 꼴(`script`·`alias`·메모 `doc`), 이름 없는 컴포넌트 CL 열기, 그래프 setState, 이미지 업로드·원본 해상도 업로드 API, 장면 수십 장 넣기, 학생 정답 피드백 |
 | references/browser-automation.md | 컴포넌트를 하나씩 추가·입력하는 기본 절차, 타이머 티커, 미리보기 |
 | references/gotchas.md | 무엇이든 이상할 때, 새 화면 설계 전 |
-| references/graphing-calculator.md | desmos.com 계산기(2D·3D·행렬·공학용)를 링크로 다른 플랫폼 활동에 붙일 때: 값만 구하면 공학용 계산기, 학생에게 줄 입력식 쓰는 법(한 글자씩 치기와 붙여 넣기 차이, `x=k` 슬라이더 순서), 목록·난수·분포 함수와 ⤨ 다시 뽑기, 슬라이더·점 좌표·3D 화면, 미리 만든 그래프(`Calc.setState`, 폴더·제한·보기 각도, 고정 모집단, 저장 단추가 꺼질 때, 저장·공유 링크), 학습 안내 문구, 스크린샷 답안 채점, 브라우저로 미리 시험하기 |
+| references/graphing-calculator.md | desmos.com 계산기(2D·3D·행렬·공학용·기하학 도구)를 링크로 다른 플랫폼 활동에 붙일 때: 값만 구하면 공학용 계산기, 학생에게 줄 입력식 쓰는 법(한 글자씩 치기와 붙여 넣기 차이, `x=k` 슬라이더 순서), 목록·난수·분포 함수와 ⤨ 다시 뽑기, 슬라이더·점 좌표·3D 화면, 미리 만든 그래프(`Calc.setState`, 폴더·제한·보기 각도, 고정 모집단, 저장 단추가 꺼질 때, 저장·공유 링크), 학습 안내 문구, 스크린샷 답안 채점, 브라우저로 미리 시험하기 |
 | references/challenge-creator.md | Class Gallery(옛 챌린지 크리에이터)·aggregate 모아 보기 |
 | references/polypad.md | 폴리패드 |
 | references/polygraph.md | 폴리그래프 |
