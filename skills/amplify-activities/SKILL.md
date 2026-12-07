@@ -9,12 +9,13 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 실제 수업용 액티비티(방탈출형 수행평가, 화면 수십 장짜리 수업 액티비티, Class Gallery·폴리그래프 등)를 만들며 확인한 것과 Amplify 도움말 센터를 정리한 것을 함께 담았다. ✅검증 표시는 미리보기나 학생 화면에서 직접 확인한 것이고, "도움말" 표시는 공식 설명만 본 것.
 
 
-**공식 기능이 아닌 부분:** 그림 올리기(`/s3/uploadDataUrl`)와 액티비티 내보내기(`GET /activity/<id>`)는 편집기가 속으로 쓰는 주소를 로그인한 사용자 계정으로 부르는 것이다. 사이트가 바뀌면 깨질 수 있고, Amplify 이용약관 안에서 사용자 자기 계정·자기 자료에만 쓴다.
+**공식 기능이 아닌 부분:** 그림 올리기(`/s3/uploadDataUrl`), 액티비티 내보내기(`GET /activity/<id>`), 대량 처리 API(references/bulk-api.md: 만들기·저장·발행·공유·컬렉션)는 편집기가 속으로 쓰는 주소를 로그인한 사용자 계정으로 부르는 것이다. 사이트가 바뀌면 깨질 수 있고, Amplify 이용약관 안에서 사용자 자기 계정·자기 자료에만 쓴다.
 
 ## 0. 먼저 확인
 - **사용자 맥락은 `local/`에서:** 이 스킬 폴더에 `local/`이 있으면 먼저 `local/README.md`를 읽는다. 사용자의 계정·학교·사람 이름·작업 폴더·선호·액티비티 ID·진행 중인 일 같은 **개인 맥락은 `local/`에만** 있고, `SKILL.md`·`README.md`·`references/`·`scripts/`는 누구나 쓰는 일반 내용만 담는다(검증 시점처럼 다른 사용자에게도 쓸모 있는 날짜는 괜찮다). 새 노하우를 넣을 때도 일반화할 수 있는 것은 references/에, 특정 사용자·수업에 매인 것은 local/에 나눠 적는다. 공개판(zip)은 `scripts/make_public_zip.sh`로 만들며 local/을 뺀다.
 - **권한:** 수업 세션 시작·발행·삭제는 사용자가 한다. Claude는 자기가 실수로 만든 컴포넌트·임시 화면만 지운다(사용자가 화면 교체를 요청한 경우에는 백업 후 옛 화면을 지운다 — editor-automation.md 5절). **진행 중인 세션의 액티비티를 고치기 전에는 먼저 묻는다.** 사용자가 손으로 고친 문구·CL은 덮어쓰지 않고 필요한 부분만 바꾼다.
-- **드래그(화면 순서·컴포넌트 배치)는 사용자에게 맡긴다.** 자동 드래그는 잘 안 맞는다. 순서는 가능하면 paste 위치로 해결한다.
+- **드래그(화면 순서·컴포넌트 배치)는 사용자에게 맡긴다.** 자동 드래그는 잘 안 맞는다. 순서는 가능하면 paste 위치로 해결한다. 컬렉션의 순서·섹션은 드래그 대신 API로 한 번에 정리한다(bulk-api.md 5절).
+- **발행을 사용자가 맡기면**("발행 마음껏 해" 같은 분명한 말) Claude가 미리보기·발행본 점검 뒤 발행한다. 그래도 이미 수업에 배정한 액티비티를 고치기 전에는 묻는다.
 - **도구:** Claude in Chrome이 있으면 편집기에 직접 넣는다(아래 "Claude in Chrome 연결 메모"). 없으면(Claude.ai 등) 화면별 코드(CL, 그래프 수식, 표 머리글, 컴포넌트 순서와 이름)를 복사해 붙일 코드 블록으로 내고 입력 방법(desmos-activity-guide.md 9절)을 안내한다. `scripts/`를 실행할 수 없으면 템플릿은 desmos-activity-guide.md 7절에서 가져온다.
 - **플랫폼 구조를 먼저 안다.** 발행해야 새 판이 되고, 이미 배정한 세션에는 새 판이 안 들어가 다시 배정해야 한다. 한 번에 한 사람만 편집한다. 화면 이름은 한국어·영어가 섞여 있다 → `references/platform-overview.md`.
 - **Activity Builder가 아니라 desmos.com 계산기 링크를 다른 플랫폼 활동에 붙이는 일이면** `references/graphing-calculator.md`부터 읽는다. 편집기·CL 절차는 필요 없다.
@@ -33,6 +34,8 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 | 폴리패드 | 타일·도형 조작 | polypad.md |
 | 폴리그래프 | 짝과 예/아니오 질문으로 카드 찾기 | polygraph.md (16장 JSON 생성, 카드 계산기 제한과 그림 카드, 학생 진행, 대시보드 기록, 카드 설계·'쉬운 카드' 막기, 성찰 질문 기본 영어 → 한국어로 바꾸는 법) |
 | 그 밖의 컴포넌트 (카드 정렬, 그림판 등) | | desmos-activity-guide.md, cl_manual |
+| 교과서·슬라이드 장면을 그림판 배경으로 (교과서 한 권 전체 등) | 학생이 교과서 장면 위에 직접 풀이 | textbook-scenes.md (화면 규칙·소문항 떼어 놓기·PDF 벡터 렌더링·일 나누기), bulk-api.md |
+| 액티비티·컬렉션 수십~수백 개 만들기·고치기·공유 바꾸기 | 편집기 클릭으로는 너무 많을 때 | bulk-api.md (대기열 만들기·화면 갈아 끼우기·발행본 점검·링크 공유·컬렉션 섹션) |
 | 계산기 링크 활동 (Activity Builder 밖) | 다른 학습 플랫폼 활동에 Desmos 그래핑·3D·행렬·공학용 계산기·기하학 도구 링크를 주고, 학생이 조작한 화면을 스크린샷으로 내게 할 때 | graphing-calculator.md (도구 고르기, 입력식 함정, 목록·난수·분포 함수, 미리 만든 2D·3D 그래프 저장·공유, 학습 안내 본보기, 스크린샷 채점 설계, 브라우저 시험) |
 
 ## 2. 설계 (사용자와 정할 것)
@@ -79,6 +82,7 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 - **객관식·수식 입력란으로 식 전체 받기는 피한다.** 찍기와 입력 미숙 문제.
 - **CL은 기억이 아니라 문서로 확인.** `references/cl_manual.txt`(CL 공식 문서 모음, 4,400줄)를 grep한다. 이 파일이 없으면(공개판에는 저작권 때문에 넣지 않음) 원본 https://classroom.amplify.com/computation-layer/documentation?lang=ko 을 브라우저로 열어 확인한다.
   단, 이 문서에 없는 기능도 있다(표의 `submitted`, `disableRowChanges` 등). 편집기 오른쪽 sink/source 목록과 lint로 확인한다.
+  **원본은 실제 브라우저로만 읽힌다.** 문서 페이지가 열린 뒤 JS로 그려져서 웹 가져오기(WebFetch 등)로는 'Loading...' 한 줄만 온다(2026-12-07 확인). Claude in Chrome·앱 안 브라우저처럼 페이지를 실제로 띄우는 도구로 연다. 브라우저 도구가 없으면 cl-patterns.md·gotchas.md·desmos-activity-guide.md로 쓰고, 처음 쓰는 sink/source는 사용자에게 공식 문서의 그 컴포넌트 절을 복사해 붙여 달라고 하거나, 편집기에 넣은 뒤 자동 완성·lint로 확인해 달라고 한다.
 
 ## Claude in Chrome 연결 메모
 - Claude는 **자기 탭 그룹 안의 탭만** 다룬다. 사용자가 띄워 둔 탭은 못 쓰므로 편집 URL을 받아 자기 탭에서 연다. 같은 액티비티를 두 탭에서 동시에 편집하지 않게 안내한다.
@@ -91,6 +95,8 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 ## 참고 파일
 | 파일 | 언제 읽나 |
 |---|---|
+| references/bulk-api.md | 액티비티·컬렉션을 많이 만들거나 고칠 때: `/activity/new`·save(editToken 잡기)·publish, 화면 통째로 갈아 끼우기, 편집기 닫을 때의 늦은 저장(4초 대기), 로컬 파일 서버 업로드, 발행본 점검, 링크 공유(컬렉션만 공개로는 안 열림), 컬렉션 new/update·섹션 |
+| references/textbook-scenes.md | 교과서 PDF 장면을 그림판 배경 화면으로 대량 제작: 화면 규칙(제목 없음, 소문항 2개 떼어 놓기, 예제 두 화면), scenes.json 꼴(stack/row/split, noimg), 좌표 잡기, 하위 에이전트로 나누기, 일괄 점검 |
 | references/platform-overview.md | 교사 홈·배정·세션·대시보드 구조, 진행 도구, 편집기 제약, 한국어↔영어 화면 이름 |
 | references/editor-automation.md | 화면 JSON copy/paste·컴포넌트 JSON 꼴(`script`·`alias`·메모 `doc`), 이름 없는 컴포넌트 CL 열기, 그래프 setState, 이미지 업로드·원본 해상도 업로드 API, 장면 수십 장 넣기, 학생 정답 피드백 |
 | references/browser-automation.md | 컴포넌트를 하나씩 추가·입력하는 기본 절차, 타이머 티커, 미리보기 |
@@ -111,6 +117,8 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 | scripts/extract_activity.py | 액티비티 JSON → 화면별 Markdown |
 | scripts/polygraph_cards.js | 폴리그래프 카드 16장 생성·붙여넣기(도형만) |
 | scripts/polygraph_image_cards.js | 폴리그래프 카드 16장을 그림(PNG) 카드로 넣기(글자가 필요한 카드) |
+| scripts/amplify_page.js · amplify_queue.js | 그림판 장면 화면 만들기·붙이기(`__mkScreen`, `__pasteRange`, `__uploadLocal`), 대기열(`__qrun`)·공유 바꾸기(`__srun`) |
+| scripts/scenes.mjs · lines.mjs · find_subitems.mjs · thumb.mjs · serve_scenes.mjs | PDF 장면 렌더링(mupdf·pngjs), 글줄 좌표, 소문항 붙은 장면 찾기, 표지 썸네일, 로컬 파일 서버 |
 | scripts/make_public_zip.sh | 공개 공유용 zip 만들기(`local/` 빼고, 개인 흔적 검사) |
 | scripts/bmp_to_png.py | 한글 문서 그림 변환 |
 | scripts/sfg_draw_snippet.js · sfg_raw2png.py | 수능 도형 생성기 탭에서 그리기·SVG 받기 → PNG(figure-generator.md 3절) |

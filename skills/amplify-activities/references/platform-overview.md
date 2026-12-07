@@ -65,6 +65,8 @@ CL·편집기 바깥의 구조. Amplify 도움말 센터(service.amplify.com/art
 - 액티비티 페이지가 2026-07 개편됐다(⋮ → Switch to old Activity Page로 옛 화면). 버튼은 위치가 아니라 이름으로 찾는다.
 - 2026-07-23 이후 만든 사본은 제목 옆에서 원본·사본을 오간다. 복사한 액티비티는 학교 보고에 안 잡힌다.
 - Activity Builder에 3D 계산기·새 슬라이더 컴포넌트가 "곧 나온다"고 예고됨. 나오면 cl_manual로 싱크를 다시 확인한다.
+- **동료와 나누기:** 액티비티마다 공유를 '링크'로 해야 한다. 컬렉션만 공개로 바꾸면 안의 비공개 액티비티는 열리지 않는다(2026-12-07 확인). 링크로 연 동료는 '수업 배정'·'복사 및 편집'을 쓸 수 있다. 여러 개를 한꺼번에 바꾸는 법은 bulk-api.md 4절.
+- **컬렉션:** 대단원별로 '섹션'(제목 띠)을 넣을 수 있다. 컬렉션 페이지 왼쪽에 섹션 목차가 생긴다. 커스텀 목록·컬렉션에는 **발행된 판**이 보인다.
 - Starter Screens 컬렉션: 체크인·이해 확인용 기성 화면 모음. 처음부터 만들기 전에 복사해 쓸 후보.
 - 은퇴한 활동(Water Line, Tile Pile)은 링크가 안 열린다.
 - 학교망 허용 주소: learning.amplify.com 하위 전체(하나씩이면 classroom.amplify.com, amplify.com/classroom, learning.amplify.com, student.amplify.com). 크롬북 URL 잠금 때 막지 않는다.
