@@ -98,7 +98,7 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 | references/bulk-api.md | 액티비티·컬렉션을 많이 만들거나 고칠 때: `/activity/new`·save(editToken 잡기)·publish, 화면 통째로 갈아 끼우기, 편집기 닫을 때의 늦은 저장(4초 대기), 로컬 파일 서버 업로드, 발행본 점검, 링크 공유(컬렉션만 공개로는 안 열림), 컬렉션 new/update·섹션 |
 | references/textbook-scenes.md | 교과서 PDF 장면을 그림판 배경 화면으로 대량 제작: 화면 규칙(제목 없음, 소문항 2개 떼어 놓기, 예제 두 화면), scenes.json 꼴(stack/row/split, noimg), 좌표 잡기, 하위 에이전트로 나누기, 일괄 점검 |
 | references/platform-overview.md | 교사 홈·배정·세션·대시보드 구조, 진행 도구, 편집기 제약, 한국어↔영어 화면 이름 |
-| references/editor-automation.md | 화면 JSON copy/paste·컴포넌트 JSON 꼴(`script`·`alias`·메모 `doc`), 이름 없는 컴포넌트 CL 열기, 그래프 setState, 이미지 업로드·원본 해상도 업로드 API, 장면 수십 장 넣기, 학생 정답 피드백 |
+| references/editor-automation.md | 화면 JSON copy/paste·컴포넌트 JSON 꼴(`script`·`alias`·메모 `doc`의 `strong`·`mq`·`link`), 두 단 폭 `columnWidth`, 교사용 팁 `teacherTips`, 이름 없는 컴포넌트 CL 열기, 그래프 setState, 이미지 업로드·원본 해상도 업로드 API, 장면 수십 장 넣기, 학생 정답 피드백 |
 | references/browser-automation.md | 컴포넌트를 하나씩 추가·입력하는 기본 절차, 타이머 티커, 미리보기 |
 | references/gotchas.md | 무엇이든 이상할 때, 새 화면 설계 전 |
 | references/graphing-calculator.md | desmos.com 계산기(2D·3D·행렬·공학용·기하학 도구)를 링크로 다른 플랫폼 활동에 붙일 때: 값만 구하면 공학용 계산기, 학생에게 줄 입력식 쓰는 법(한 글자씩 치기와 붙여 넣기 차이, `x=k` 슬라이더 순서), 목록·난수·분포 함수와 ⤨ 다시 뽑기, 슬라이더·점 좌표·3D 화면, 미리 만든 그래프(`Calc.setState`, 폴더·제한·보기 각도, 고정 모집단, 저장 단추가 꺼질 때, 저장·공유 링크), 학습 안내 문구, 스크린샷 답안 채점, 브라우저로 미리 시험하기 |
@@ -107,7 +107,9 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 | references/polygraph.md | 폴리그래프 |
 | references/escape-room.md | 방탈출·연습 화면 작업 흐름(요구사항 → 랜덤 설계 → CL 생성 → 입력 → 테스트) |
 | references/design-principles.md | 방탈출 구조, 응답 방식, 역산·문제은행 설계 |
-| references/cl-patterns.md | 컴포넌트 역할, 그래프 판정 패턴, 그래프에서 고르고 [확인]으로 판정하기, spec 예시 |
+| references/cl-patterns.md | 컴포넌트 역할, 그래프 판정 패턴, 그래프에서 고르고 [확인]으로 판정하기, spec 예시, 개념 탐구 화면 패턴(숫자 판정·제출 뒤 3단계 피드백·모범 문장 드러내기·CL만으로 점수 화면·그래프 미션 판정·식 판정) |
+| references/lesson-flow.md | 개념 수업 한 차시 화면 틀(예상 → 탐색 → 개념화 → 적용 → 채점 → 성찰), 친구 응답 켜고 끄는 원칙, 피할 것, 그림판 액티비티에 컴포넌트 더하기 |
+| references/graph-panel.md | 그래프 안 조작 패널(흰 사각형 + 숨긴 슬라이더 + 끌기 손잡이 좌표식), 탭·스위치·난수 seed·투명 이미지 손잡이, 3D 투영·화살표·분포·급수 그리기 |
 | references/example-ellipse-unit.md | 완성된 실제 단원(타원 3화면) 예시 |
 | references/desmos-activity-guide.md | 컴포넌트 템플릿, 브라우저 도구 없는 환경의 출력 형식 |
 | references/figure-generator.md | 보기만 하는 도형 그림(교과서 꼴, 길이·직각·평행 표시)을 '수능 도형 생성기'로 그려 PNG로 받기 — 명세 JSON 문법 요점, 받는 법, 지킬 것(사이트 코드 로컬 실행 금지) |
@@ -119,6 +121,7 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 | scripts/polygraph_image_cards.js | 폴리그래프 카드 16장을 그림(PNG) 카드로 넣기(글자가 필요한 카드) |
 | scripts/amplify_page.js · amplify_queue.js | 그림판 장면 화면 만들기·붙이기(`__mkScreen`, `__pasteRange`, `__uploadLocal`), 대기열(`__qrun`)·공유 바꾸기(`__srun`) |
 | scripts/scenes.mjs · lines.mjs · find_subitems.mjs · thumb.mjs · serve_scenes.mjs | PDF 장면 렌더링(mupdf·pngjs), 글줄 좌표, 소문항 붙은 장면 찾기, 표지 썸네일, 로컬 파일 서버 |
+| scripts/mkdoc.mjs | 짧은 표기(`**굵게**`, `` `LaTeX` ``, `[글](주소)`) → 메모 doc·교사 팁 문서 |
 | scripts/make_public_zip.sh | 공개 공유용 zip 만들기(`local/` 빼고, 개인 흔적 검사) |
 | scripts/bmp_to_png.py | 한글 문서 그림 변환 |
 | scripts/sfg_draw_snippet.js · sfg_raw2png.py | 수능 도형 생성기 탭에서 그리기·SVG 받기 → PNG(figure-generator.md 3절) |

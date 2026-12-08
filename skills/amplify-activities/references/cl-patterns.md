@@ -147,3 +147,71 @@ note가 문항별 ✅/❌와 총점을 보여 준다. 학생이 앞 화면 답�
  "warn": "숫자나 식으로 입력하세요. (예: 5sqrt2) 한글은 인식되지 않아요."}
 ```
 JSON 안에서는 역슬래시가 한 번 더 겹친다(`\\\\alpha` → CL에서 `\\alpha`). 손으로 쓰기보다 Python dict로 만들어 `json.dump`하는 편이 안전하다.
+
+## 개념 탐구 화면 패턴 (2026-12-09, 미리보기 확인)
+랜덤 없는 개념 수업이면 숨김 그래프 없이 CL만으로 판정·피드백·점수를 낸다. 쓰는 sink는 `content`·`hidden`·`correct` 셋이면 된다. 화면 JSON으로 만들 때(editor-automation.md 1절) 순서를 직접 정할 수 있어 편하다. 같은 판정 조건이 여러 곳(correct·피드백·점수)에 들어가니 **생성 코드에서 조건 문자열을 한 번 만들어 재사용**한다.
+
+### 숫자 답 판정 (고정 답)
+```
+correct: this.numericValue > 2.999999 and this.numericValue < 3.000001
+```
+- 오차: 정확한 값만 받으려면 답×1e-6(답이 0이면 1e-6). 어림값(π, 표 값)을 받아 줄 때는 0.001~0.01. 정수가 아닌 답에 1e-6을 쓰면 `0.33` 같은 어림 소수가 오답이니 문제에 "분수로 쓰세요"를 적는다.
+- 분수·근호로 써도 값으로 비교되어 정답이 된다.
+- 자기 값은 `this.`로 읽는다(자기 이름을 쓰면 복사할 때 깨진다). 다른 컴포넌트의 `correct` 결과를 읽는 source는 없다.
+
+### 제출 뒤 3단계 피드백 메모 ✅검증
+수식 답변 `ans1` 바로 아래에 빈 메모를 두고:
+```
+hidden: not(ans1.submitted)
+content:
+  when ans1.numericValue > 59.999999 and ans1.numericValue < 60.000001 "✅ 정답이에요!
+📝 풀이: `{}_{5}C_{3}\\times3!=60`"
+  when ans1.submitCount >= 2 "🤔 아직 아니에요. 풀이를 보고 어디서 달라졌는지 찾아보세요.
+📝 풀이: `…`"
+  otherwise "🤔 다시 생각해 보세요.
+💡 힌트: …"
+```
+- 처음 틀리면 힌트, 두 번째부터 풀이. [답변 수정]을 누르면 사라진다. 줄바꿈은 문자열 안의 진짜 줄바꿈.
+- 칸이 둘이면 `hidden: not(a.submitted and b.submitted)`. `submitCount`는 칸 하나만 보니 칸마다 메모를 따로 두는 편이 낫다.
+- 주의: 아무 값이나 두 번 내면 풀이가 보이고, 풀이를 보고 낸 답도 `correct`는 참이다(대시보드에서 제출 횟수를 같이 본다). 찍기가 걱정되면 두 번째에도 힌트만 준다.
+- 객관식·카드 정렬도 같다: `when ox1.matchesKey "✅ …" otherwise "🤔 …"`.
+
+### 서술 답 제출 뒤 모범 문장 드러내기
+```
+hidden: not(gen.submitted)
+content: "📘 모범 문장과 비교해 보세요.
+…`\\frac{a}{\\sin A}=2R`…"
+```
+먼저 자기 말로 쓰게 한 뒤 비교한다. 자동 채점할 수 없는 서술 답에 가장 쉬운 피드백.
+
+### CL만으로 만든 점수 화면 ✅검증
+끝에서 두 번째 화면의 메모 하나가 앞 화면들의 답을 읽는다(다른 화면 컴포넌트도 이름으로 바로 읽힌다).
+```
+k1 = when ans1.submitted and (ans1.numericValue > 2.999999 and ans1.numericValue < 3.000001) 1 otherwise 0
+r1 = when k1 = 1 "✅ 정답" when ans1.submitted "❌ 오답" otherwise "⬜ 미제출"
+score = numericValue("${k1}+${k2}+${k3}")
+content: "1. 문항 1 : ${r1}
+2. 문항 2 : ${r2}
+3. 문항 3 : ${r3}
+
+점수: ${score} / 3"
+```
+- `numericValue("${k1}+…")`로 더한다(CL에 `+`가 없어서). ⬜ 미제출과 ❌ 오답을 나눠 보여 준다. 문항이 4~6개면 숨김 그래프 점수 화면보다 단순하다. 문항 이름은 번호로 단다(화면 제목을 쓰면 겹칠 수 있다).
+
+### 그래프 미션 판정 (그래프 쪽 CL 없음) ✅검증
+탐색 그래프를 다음 화면에 그대로 복사(`mg1`)하고, 옆 메모가 그래프 변수를 직접 읽는다.
+```
+content:
+  when mg1.number("n") > 4.999999 and mg1.number("n") < 5.000001 and mg1.number("r") > 2.999999 and mg1.number("r") < 3.000001 "✅ 미션 완료! 이 상태에서 아래 문제를 풀어 보세요."
+  otherwise "⏳ 아직이에요. 점을 끌어 조건을 맞춰 보세요."
+```
+- 슬라이더 간격이 0.05처럼 거칠면 ±0.01로 비교한다. 그래프 안에서 계산한 값(`A_{0}`)도 `number("A_{0}")`로 읽힌다.
+- 미션을 끝내지 않아도 아래 답을 낼 수 있다. 막으려면 답 칸에 `readOnly`/`disableEdit` 같은 sink를 미션 조건으로 건다(cl_manual로 먼저 확인).
+
+### 식 판정: 네 점 대입
+```
+f = simpleFunction(this.latex, "a", "b", "c")
+correct: f.evaluateAt(1,2,3) = 36 and f.evaluateAt(2,5,7) = 196 and f.evaluateAt(3,1,4) = 64 and f.evaluateAt(4,6,2) = 144
+```
+항 순서가 달라도 정답. 전개하지 않은 `(a+b+c)^2`도 정답이 되니, 꼴까지 보려면 `patterns`. 쓸 문자를 문제에 밝힌다.
+

@@ -28,12 +28,30 @@ browser-automation.md(컴포넌트를 하나씩 추가하는 기본 절차)보�
 - 컴포넌트 키 예: `exhibit/text`(메모), `exhibit/image`(미디어), `input/expression`(수식 답변), `multiple-choice`, `sketch`, `graph`, `table`… '/'가 없는 키도 있으니 **linearlayout의 components를 따라 재귀로** 센다.
 - 이미지 화면 예: `{type:'two-column', root:{linearlayout:{mainType:'columns', components:[{linearlayout:{mainType:'rows', components:[{'exhibit/text':…}, {'exhibit/image':{alt, img, id}}]}}]}}}`
 - paste할 때 감싸는 꼴: `{version:3, stepConfig:{version:1, steps:[화면]}, licenses:[], retailAssetIds:[], copyType:'screen'}`. 화면·컴포넌트 `id`는 `crypto.randomUUID()`로 새로 만들어 넣으면 된다.
+- **두 단 폭 = 화면의 `columnWidth`** ✅검증(2026-12-09): `'one-third'`·`'two-third'`·`'default'`, 함께 `alignment:'default'`. 빼고 paste하면 저장 뒤에도 키가 없고, 한 단 화면에서는 `one-third`와 같은 크기다.
+  - `two-third` = 왼쪽 열이 2/3, `default` = 반반. 미리보기(1920px 창)에서 그림판 폭: 한 단 약 1,200px → two-third 왼쪽 약 650px → default 480px. **그림판·큰 그림을 두 단에 넣으면 절반 가까이 작아진다.**
+  - 관행: 그래프 화면은 `two-third`(왼쪽 = 그래프 하나만, 오른쪽 = 안내·질문·입력), 읽을 글 + 쓸 칸은 `default`, 나머지는 한 단. 정사각 축 그래프는 viewport 가로÷세로 1.351에 맞췄다.
+- **교사용 팁 = 화면의 `teacherTips`** ✅검증(2026-12-09, save API·paste 모두 남음): 편집기 '교사용 팁' 창의 탭과 키가 짝이다 — 교사 참고 사항 `teacher-moves`, 예시 답변 `sample-responses`, 학생 도움말 `student-support`(Standards 탭은 평가용 액티비티에서만). 값은 문서 객체이고 문단에 attrs를 넣지 않는다. 학생 화면에는 안 보이고, 교사 미리보기 아래 버튼과 대시보드에 나온다.
+  ```js
+  const tip = lines => ({schemaKey:'document', version:3, content:{type:'doc', content: lines.map(c => ({type:'paragraph', content:c}))}});
+  step.teacherTips = {
+    'teacher-moves':   tip([[{type:'text', text:'힌트: '}, {type:'mq', content:[{type:'text', text:'x^{2}-5x+6'}]}, {type:'text', text:'을 인수분해해 보세요.'}]]),
+    'sample-responses': tip([[{type:'text', text:'정답: 5'}], [{type:'text', text:'풀이: '}, {type:'mq', content:[{type:'text', text:'\\alpha+\\beta=5'}]}]])};
+  ```
+  라벨 관행: `정답:`·`풀이:`·`힌트:`·`도달 목표:`. 같은 문장을 모든 화면에 복사해 넣지 않는다(교사에게 쓸모가 없다).
+- 화면 제목(`title`)은 넣어도 된다. 다만 학생 화면에서 제목 한 줄만큼 아래 컴포넌트가 줄어든다(그림판 화면이면 폭이 약 8% 준다).
 - **컴포넌트 JSON 꼴(2026-11-12 편집기에서 만든 것을 copy해 확인)**
   - CL은 컴포넌트 안의 **`script`** 문자열 칸(예: `"script":"correct: this.numericValue = 5\nsuffix: …"`). 컴포넌트 이름(편집기 왼쪽 위 '레이블 없는 …' 칸)은 **`alias`**(영문·숫자만 남음 — 'BD의 길이'를 치면 'BD').
-  - 메모 `exhibit/text`: `{text:'', background:{type:'blank'}, noteType:'note', id, doc: JSON.stringify(ProseMirror 문서)}` — 글은 `doc`에 들어간다. 문단 하나: `{type:'doc', content:[{type:'paragraph', attrs:{alignment:'left', indent:0}, content:[{type:'text', text:'…'}]}]}`.
+  - 메모 `exhibit/text`: `{text:'', background:{type:'blank'}, noteType:'note', id, doc: JSON.stringify(ProseMirror 문서)}` — 글은 `doc`에 들어간다. 문단 하나: `{type:'doc', content:[{type:'paragraph', attrs:{alignment:'left'}, content:[{type:'text', text:'…'}]}]}`(`indent:0`은 있어도 없어도 된다).
+    - 흔히 쓰는 노드는 `paragraph`·`text`·`mq`, 표시 `strong`·`link`다. 줄바꿈 = 새 문단, 빈 줄 = `content` 없는 문단, 목록은 `①`·`1)`로 시작하는 문단.
+    - 굵게 `{type:'text', text:'핵심 질문', marks:[{type:'strong'}]}` · 수식 `{type:'mq', content:[{type:'text', text:'(a+b)^{2}'}]}` · 링크 `{type:'text', text:'원본', marks:[{type:'link', attrs:{href:'https://…', title:null, target:'_blank'}}]}`. `mq` 안에서 안 되는 명령은 gotchas.md 2절.
+    - 짧은 표기(`**굵게**`, `` `LaTeX` ``, `[글](주소)`, 한 줄 = 한 문단)로 만드는 생성기: `scripts/mkdoc.mjs`(`note()`, `noteDoc()`, `tipDoc()`).
+    - CL `content:`로만 글을 넣는 메모는 doc을 빈 문단 하나로 둔다.
   - 수식 답변 `input/expression`: `{showPeerResponses:false, explainResponse:false, id, alias, script}`.
   - 객관식 `multiple-choice`: `{choices:{'c-1':{id:'c-1', text:'있다'}, …}, choiceIds:['c-1', …], multipleChoiceType:'simple', showExplanation:false, showPeerResponses:false, randomizeChoices:false, id, script}`. 정답 키 대신 CL `correct: this.isSelected(2)`로도 된다.
-  - 자유 답변 `input/text`: `{showPeerResponses:true, shouldShowUploadAudioButton, shouldShowUploadImageButton, shouldShowTypeMathButton, shouldShowLargeBoxButton, shouldShowTextFormattingButton, id}`.
+  - 자유 답변 `input/text`: `{showPeerResponses:true, shouldShowUploadAudioButton, shouldShowUploadImageButton, shouldShowTypeMathButton, shouldShowLargeBoxButton, shouldShowTextFormattingButton, id}`. 친구 응답 보기(`showPeerResponses`)는 생각을 나누는 질문(왜·논쟁·일반화)에서만 켜고, 예상·사실 확인·성찰에서는 끄는 관행이 좋다(lesson-flow.md).
+  - 객관식 정답 키: `answerKey:{choiceIds:{'<선택지 id>':true}}`(선택지 키는 uuid여도 됨). 판정은 `matchesKey`.
+  - 순서 맞추기 `reorder`: `{items:{<id>:{text}}, itemIds:[…], hasAnswerKey:true, topString:'처음', bottomString:'끝', id, alias}`, 판정은 CL `x.matchesKey`.
   - 그림판 `sketch`: `{version:2, background:{type:'image', img:주소}, enabledTools:{points:false, line:true, pencil:true, math:true, text:true}, isColorPickerEnabled:true, isClearEnabled:true, isEraserEnabled:true, aspectRatio:'16:9', id, script?}`. 처음 고를 도구는 CL `initialTool: sketchTools.line`. 그림판 ⋯ 메뉴에는 도구 켜고 끄기·White background만 있고 비율 설정은 없다.
 
 ## 2. 이름 없는 컴포넌트의 CL 열기 ✅검증
@@ -126,7 +144,8 @@ window.__C = c;   // c.getState(), c.setState(state)
   `prompt: when this.submitted and this.matchesKey "✅ 정답이에요!" when this.submitted "❌ 다시 생각해 보세요" otherwise ""`
   다중 선택도 `matchesKey`로 판정된다(정답 키는 편집기에서 체크).
 - `errorMessage`는 칸 오른쪽 ⚠ 아이콘만 보이고 문구는 마우스를 올려야 나온다 → 크롬북·태블릿에서 놓치기 쉬워 피드백 용도로 쓰지 않는다.
-- [메모] 팔레트 버튼은 선택한 컴포넌트 뒤가 아니라 **맨 위**에 메모를 넣는다. 피드백 메모를 따로 넣으면 드래그가 필요하니 위의 sink 방식을 쓴다.
+- [메모] 팔레트 버튼은 선택한 컴포넌트 뒤가 아니라 **맨 위**에 메모를 넣는다. 편집기 UI로 만들 때 피드백 메모를 따로 넣으면 드래그가 필요하니 위의 sink 방식을 쓴다.
+- **화면을 JSON으로 만들면** 순서를 직접 정하므로 입력 바로 아래 메모에 피드백을 둘 수 있다. 힌트·풀이처럼 여러 줄이면 이쪽이 낫다 → cl-patterns.md '제출 뒤 3단계 피드백'. 짧은 ✅/❌만이면 suffix.
 
 ## 7. javascript_tool 쓰는 요령
 - **여러 Claude 세션·서브에이전트가 같은 Claude in Chrome 확장을 쓰면 선택된 브라우저가 저절로 바뀐다**(2026-11-12: 작업 중 'Tab … is not in Claude's tab group' 오류가 되풀이됨). 긴 편집기 작업 전에는 다른 세션·에이전트가 크롬을 쓰지 않게 하고(서브에이전트 지시에 '크롬 도구 쓰지 말 것'), 바뀌면 `list_connected_browsers` → `select_browser`로 되돌린다. 페이지의 `window` 변수·localStorage는 탭에 그대로 남아 있다.
@@ -144,6 +163,6 @@ window.__C = c;   // c.getState(), c.setState(state)
 - 카드 정렬(전체 화면 컴포넌트) JSON: `{cardsort:{cards:{'c-1':{type:'text', size:'default', doc:ProseMirror 문서 문자열, text:'…'}, 'c-2':{type:'image', size:'large', img:주소, alt:'…'}}, cardIds:['c-1','c-2'], id, alias}}`. `size:'large'`가 카드 ⋯ 메뉴의 '대형 카드'. 이미지 카드는 편집기로 올려도 원본 크기(1200×800) 그대로였다. 화면 안내는 화면 JSON의 `title`(제목 칸, 한 줄 — Enter로 줄이 안 나뉜다). 학생 화면에서 카드는 흩어져 놓인다.
 - 그래프 점을 눌러 고르기: 점 목록 `(X,Y)`에 `clickableInfo:{enabled:true, latex:'s\\to\\left\\{i=\\operatorname{index}:1-s,s\\right\\}'}`, 색은 `colorLatex:'\\left\\{s=1:O,G\\right\\}'`(O, G는 rgb 변수). 편집기 그래프 창에서 점을 누르면 `s`가 저장 상태에 들어가 버리니, 상태는 JS로 만든 calculatorState를 화면 JSON에 넣어 paste한다. 그래프 컴포넌트 키는 `input/graph`(`exhibitMode, calculatorState, aspectRatio, alias, legacyActionsOverrideSinks`), 행동 버튼 `action-button`(`resetOnNavigation, alias, script`).
 - 화면 삭제는 JS 이벤트로 안 됐다(2026-11-17) → 썸네일 ✕를 실제 클릭 → 확인 창 '화면 삭제' 실제 클릭. 좌표는 `getBoundingClientRect × (스크린샷 폭 / innerWidth)`.
-- **편집기가 아예 안 열리게 된 적(2026-11-17):** 메모 `doc`에 `marks:[{type:'bold'}]`를 넣고 화면 JSON에 `title`을 넣은 화면을 paste → 그 화면 메모가 "불러오는 중 알 수 없는 오류", 새로고침하면 편집기가 빈 화면(버전 기록 없음, '초안 삭제'는 발행본으로 되돌릴 뿐). 둘 다 빼면 정상. 새 꼴을 처음 넣을 땐 **시험용 액티비티**에서 paste → 새로고침으로 편집기가 열리는지 먼저 본다. 빈 1번 화면에 paste하면 새 화면이 생기지 않고 1번이 채워진다(화면 수가 안 늘어 실패로 보임).
+- **편집기가 아예 안 열리게 된 적(2026-11-17):** 메모 `doc`에 `marks:[{type:'bold'}]`를 넣고 화면 JSON에 `title`을 넣은 화면을 paste → 그 화면 메모가 "불러오는 중 알 수 없는 오류", 새로고침하면 편집기가 빈 화면(버전 기록 없음, '초안 삭제'는 발행본으로 되돌릴 뿐). 둘 다 빼면 정상. 새 꼴을 처음 넣을 땐 **시험용 액티비티**에서 paste → 새로고침으로 편집기가 열리는지 먼저 본다. (2026-12-09: 시험 화면에 `title`·`strong`·`mq`·`teacherTips`·`columnWidth`를 넣어도 정상으로 열렸다. 원인은 잘못된 표시 이름 `bold`였을 가능성이 크다.) 빈 1번 화면에 paste하면 새 화면이 생기지 않고 1번이 채워진다(화면 수가 안 늘어 실패로 보임).
 - 카드 정렬 정답 키(2026-11-17): 카드 정렬 선택 → 팔레트 [정답 수정] → 카드를 다른 카드 위로 끌면 묶음이 된다(`left_click_drag`, 놓을 때마다 배치가 바뀌니 카드 위치를 매번 DOM에서 읽음). 묶음 뒤에 다른 카드가 가려질 수 있다 → 묶음 아래 ⌃로 접으면 보인다. [완료] 뒤 JSON은 `cardsort.answerKey = {groupIds, groups:{'g-0':{id, cardIds:[…], x, y, collapsed}}, hadResponse}`. 정답 키가 있으면 교사 대시보드에 맞음·틀림이 뜬다(사용자 설명).
 - **기준 카드로 분류하는 카드 정렬:** 묶음 이름 대신 '기준 카드'(무엇끼리 모으는지 적은 카드, 이미지 카드 `size:'large'`로 크게)를 함께 섞어 두고, 학생이 각 카드를 기준 카드 위로 모으게 할 수 있다. 정답 키를 넣을 때 **기준 카드도 그 묶음에 넣는다**(학생도 기준 카드를 끌어 모으므로). 이미지 카드에는 기준 글을 대체 텍스트(`alt`)로 그대로 적어 둔다(읽어 주기·대시보드용).

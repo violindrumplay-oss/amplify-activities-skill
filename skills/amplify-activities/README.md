@@ -30,8 +30,8 @@ Claude가 Amplify Classroom(구 데스모스 클래스룸) 액티비티를 설�
 ## 들어 있는 것
 
 - `SKILL.md` — 전체 흐름과 원칙(Claude가 먼저 읽음)
-- `references/` — 편집기 자동화, 함정 목록, 방탈출·Class Gallery·폴리그래프·폴리패드 노하우, 계산기 링크 활동(`graphing-calculator.md`), 교과서 장면 대량 제작(`textbook-scenes.md`), 대량 처리 API(`bulk-api.md`), 완성 예시, CL 공식 문서는 공개판에 사본이 없음(원본 https://classroom.amplify.com/computation-layer/documentation?lang=ko)
-- `scripts/` — CL 생성기, 편집기 도우미 함수, 대기열(`amplify_queue.js`), PDF 장면 렌더링(`scenes.mjs` 등, Node.js와 `npm i mupdf pngjs` 필요)
+- `references/` — 편집기 자동화, 함정 목록, 방탈출·Class Gallery·폴리그래프·폴리패드 노하우, 계산기 링크 활동(`graphing-calculator.md`), 교과서 장면 대량 제작(`textbook-scenes.md`), 대량 처리 API(`bulk-api.md`), 개념 수업 화면 틀(`lesson-flow.md`), 그래프 안 조작 패널(`graph-panel.md`), 완성 예시, CL 공식 문서는 공개판에 사본이 없음(원본 https://classroom.amplify.com/computation-layer/documentation?lang=ko)
+- `scripts/` — CL 생성기, 편집기 도우미 함수, 대기열(`amplify_queue.js`), PDF 장면 렌더링(`scenes.mjs` 등, Node.js와 `npm i mupdf pngjs` 필요), 메모·교사 팁 문서 생성기(`mkdoc.mjs`)
 - `local/`(있을 때만) — 이 스킬을 쓰는 사람의 개인 맥락(계정, 작업 폴더, 선호, 진행 중인 일). 공개판에는 들어가지 않습니다. 직접 쓰신다면 `local/README.md`를 만들어 Claude가 알아야 할 것을 적어 두세요.
 
 Amplify 화면이 바뀌면 일부 자동화 방법이 안 맞을 수 있습니다. 이상하면 Claude에게 "미리보기로 확인해 줘"라고 하세요.
