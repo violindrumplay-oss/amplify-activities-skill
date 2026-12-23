@@ -33,6 +33,9 @@ spec.json 예시 (screens 배열의 각 항목):
 그래프 쪽 약속(gN):
   - numeric: 학생 답은 s_{1}..s_{k}로 들어온다(미제출 -1000). 칸별 판정 I_{1}..I_{k}(k≥2일 때)와 전체 판정 I(1/0)를 만든다.
   - letters: 칸별 글자를 A=1..H=8 숫자로 바꿔 s_{1}..s_{k}로 보낸다(미입력 0). 순서 무관 판정은 그래프에서 sort로.
+
+새 예시 뒤의 옛 답: 버튼의 resetOnChange는 lastValue를 지우지 않으므로, chkN이 문제 번호를 capture("n")으로 함께 저장하고
+지금 번호와 같은 답만 채점한다(2026-12-23 고침. 고친 CL은 아직 화면에서 확인하지 않음).
 """
 import json
 import sys
@@ -79,14 +82,14 @@ coverButtonLabel: ""'''
 
 
 def _checked(n, k, var="v"):
-    parts = [f'isDefined(chk{n}.lastValue("a1"))'] + [f'{var}{j} = chk{n}.lastValue("a{j}")' for j in range(1, k + 1)]
+    parts = [f'isDefined(chk{n}.lastValue("a1"))', f'chk{n}.lastValue("n") = act{n}.pressCount'] + [f'{var}{j} = chk{n}.lastValue("a{j}")' for j in range(1, k + 1)]
     return " and ".join(parts)
 
 
 def _g_sinks(n, k, empty):
     return "\n".join(f'''a{j} = chk{n}.lastValue("a{j}")
 number("s_{{{j}}}"):
-  when isDefined(a{j}) a{j}
+  when isDefined(a{j}) and fresh a{j}
   otherwise {empty}''' for j in range(1, k + 1))
 
 
@@ -130,7 +133,7 @@ correct: solved''',
 bad = {bad_any}
 
 {caps}
-resetOnChange: "${{act{n}.pressCount}}"
+capture("n"): act{n}.pressCount
 
 disabled: solved or bad
 label:
@@ -147,6 +150,7 @@ content:
   when checked "오답입니다 ❌ 다시 시도해 보세요"
   otherwise ""''',
         f"g{n}": f'''rgen = randomGenerator(act{n}.pressCount)
+fresh = chk{n}.lastValue("n") = act{n}.pressCount
 {chr(10).join(random_lines)}
 
 {_g_sinks(n, k, -1000)}
@@ -198,7 +202,7 @@ correct: solved''',
 bad = {bad_any}
 
 {caps}
-resetOnChange: "${{act{n}.pressCount}}"
+capture("n"): act{n}.pressCount
 
 disabled: solved or bad
 label:
@@ -215,6 +219,7 @@ content:
   when checked "오답입니다 ❌ 다시 시도해 보세요"
   otherwise ""''',
         f"g{n}": f'''rgen = randomGenerator(act{n}.pressCount)
+fresh = chk{n}.lastValue("n") = act{n}.pressCount
 {chr(10).join(random_lines)}
 
 {_g_sinks(n, k, 0)}

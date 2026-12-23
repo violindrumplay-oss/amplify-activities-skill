@@ -31,7 +31,8 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 | Class Gallery(옛 챌린지 크리에이터) | 학생이 문제를 내고 서로 풂 | challenge-creator.md |
 | 모아 보기 (aggregate) | 반 전체 답을 한 그래프에 | challenge-creator.md 끝 예시, cl_manual(aggregate) |
 | 그래프 조작 활동 (점·막대 끌기) | 탐구·발견 | editor-automation.md 3~4절, gotchas.md 1·8절 |
-| 폴리패드 | 타일·도형 조작 | polypad.md |
+| 그림판·식 입력에 바로 반응하는 탐구 활동 | 학생이 그린 그림·쓴 규칙이나 식을 실행해 결과를 보여 줄 때 | component-recipes.md, feedback-grading.md |
+| 폴리패드 | 타일·도형 조작 | polypad.md, component-recipes.md 3절(값으로 채점) |
 | 폴리그래프 | 짝과 예/아니오 질문으로 카드 찾기 | polygraph.md (16장 JSON 생성, 카드 계산기 제한과 그림 카드, 학생 진행, 대시보드 기록, 카드 설계·'쉬운 카드' 막기, 성찰 질문 기본 영어 → 한국어로 바꾸는 법) |
 | 그 밖의 컴포넌트 (카드 정렬, 그림판 등) | | desmos-activity-guide.md, cl_manual |
 | 교과서·슬라이드 장면을 그림판 배경으로 (교과서 한 권 전체 등) | 학생이 교과서 장면 위에 직접 풀이 | textbook-scenes.md (화면 규칙·소문항 떼어 놓기·PDF 벡터 렌더링·일 나누기), bulk-api.md |
@@ -52,6 +53,9 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 - 고친 결과는 작업 폴더에 남긴다(화면 JSON이나 화면별 코드 문서). 다음 수정의 기준이 된다.
 
 ## 4. 시험
+- 화면 JSON이 있으면 먼저 `scripts/check_steps.py`, 그래프가 있으면 `check_graphs.js`(계산기에 넣어 식 오류 찾기)를 돌린다. 0건이어도 아래 시험은 한다.
+- 자동 채점이 있으면 feedback-grading.md 3절의 허점을 대조하고, 끝의 '만든 뒤 넣어 볼 답'을 모두 넣어 본다. 만들지 않은 쪽(다른 AI나 사람)에게 틀린 답으로 통과해 보라고 시키면 허점이 잘 드러난다.
+- 교사 대시보드의 ✓/✕는 미리보기로 다 확인되지 않는다. 자동 채점이 있으면 수업 세션에서 본다(component-recipes.md 5절).
 - 화면을 선택하고 [미리보기]로 직접 본다. 메모·그림 화면은 표시와 읽기 쉬움(글자·그림 크기, 줄바꿈), 조작 화면은 초기 상태와 조작 범위(끌기 막힘·스냅), 응답 화면은 형식 경고 → 오답 → 정답(✅ 표시), 잠금·새 예시·점수 화면이 있으면 그것까지.
 - 그래프를 바꾼 뒤에는 페이지 새로고침 → 미리보기(미리보기가 학생 상태를 기억함).
 - 지문에 값이 비어 보이면 거의 항상 변수 이름 예약어나 지원 안 되는 LaTeX다(gotchas.md 1·2절).
@@ -100,7 +104,7 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 | references/platform-overview.md | 교사 홈·배정·세션·대시보드 구조, 진행 도구, 편집기 제약, 한국어↔영어 화면 이름 |
 | references/editor-automation.md | 화면 JSON copy/paste·컴포넌트 JSON 꼴(`script`·`alias`·메모 `doc`의 `strong`·`mq`·`link`), 두 단 폭 `columnWidth`, 교사용 팁 `teacherTips`, 이름 없는 컴포넌트 CL 열기, 그래프 setState, 이미지 업로드·원본 해상도 업로드 API, 장면 수십 장 넣기, 학생 정답 피드백 |
 | references/browser-automation.md | 컴포넌트를 하나씩 추가·입력하는 기본 절차, 타이머 티커, 미리보기 |
-| references/gotchas.md | 무엇이든 이상할 때, 새 화면 설계 전 |
+| references/gotchas.md | 무엇이든 이상할 때, 새 화면 설계 전, 채점하는 칸을 만들 때(3절 수를 받는 칸, 4절 `resetOnChange`, 8절 그래프 식) |
 | references/graphing-calculator.md | desmos.com 계산기(2D·3D·행렬·공학용·기하학 도구)를 링크로 다른 플랫폼 활동에 붙일 때: 값만 구하면 공학용 계산기, 학생에게 줄 입력식 쓰는 법(한 글자씩 치기와 붙여 넣기 차이, `x=k` 슬라이더 순서), 목록·난수·분포 함수와 ⤨ 다시 뽑기, 슬라이더·점 좌표·3D 화면, 미리 만든 그래프(`Calc.setState`, 폴더·제한·보기 각도, 고정 모집단, 저장 단추가 꺼질 때, 저장·공유 링크), 학습 안내 문구, 스크린샷 답안 채점, 브라우저로 미리 시험하기 |
 | references/challenge-creator.md | Class Gallery(옛 챌린지 크리에이터)·aggregate 모아 보기 |
 | references/polypad.md | 폴리패드 |
@@ -108,6 +112,8 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 | references/escape-room.md | 방탈출·연습 화면 작업 흐름(요구사항 → 랜덤 설계 → CL 생성 → 입력 → 테스트) |
 | references/design-principles.md | 방탈출 구조, 응답 방식, 역산·문제은행 설계 |
 | references/cl-patterns.md | 컴포넌트 역할, 그래프 판정 패턴, 그래프에서 고르고 [확인]으로 판정하기, spec 예시, 개념 탐구 화면 패턴(숫자 판정·제출 뒤 3단계 피드백·모범 문장 드러내기·CL만으로 점수 화면·그래프 미션 판정·식 판정) |
+| references/component-recipes.md | 그림판 실시간 변환, 학생 식·순서쌍·표 칸을 그래프로, 글 속 빈칸·고르기, 화면 갈라지기, 순서 놓기, 반 모으기, 3D 그래프의 CL과 JSON(미리보기 확인), 안 되거나 시험 안 한 명령 목록 |
+| references/feedback-grading.md | 정답 판정·피드백을 설계할 때와 만든 뒤 점검할 때: 답을 실행해 보여 주기, 도움의 크기, 채점 허점과 고치는 법, 넣어 볼 답 |
 | references/lesson-flow.md | 개념 수업 한 차시 화면 틀(예상 → 탐색 → 개념화 → 적용 → 채점 → 성찰), 친구 응답 켜고 끄는 원칙, 피할 것, 그림판 액티비티에 컴포넌트 더하기 |
 | references/graph-panel.md | 그래프 안 조작 패널(흰 사각형 + 숨긴 슬라이더 + 끌기 손잡이 좌표식), 탭·스위치·난수 seed·투명 이미지 손잡이, 3D 투영·화살표·분포·급수 그리기 |
 | references/example-ellipse-unit.md | 완성된 실제 단원(타원 3화면) 예시 |
@@ -122,6 +128,9 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 | scripts/amplify_page.js · amplify_queue.js | 그림판 장면 화면 만들기·붙이기(`__mkScreen`, `__pasteRange`, `__uploadLocal`), 대기열(`__qrun`)·공유 바꾸기(`__srun`) |
 | scripts/scenes.mjs · lines.mjs · find_subitems.mjs · thumb.mjs · serve_scenes.mjs | PDF 장면 렌더링(mupdf·pngjs), 글줄 좌표, 소문항 붙은 장면 찾기, 표지 썸네일, 로컬 파일 서버 |
 | scripts/mkdoc.mjs | 짧은 표기(`**굵게**`, `` `LaTeX` ``, `[글](주소)`) → 메모 doc·교사 팁 문서 |
+| scripts/steps_builder.py · make_activity.js | 메모·그래프·표·버튼·답 칸·객관식·그림판·교사 팁이 든 화면 JSON을 파이썬으로 만들고(`step()`), 편집기 탭에서 `__make(파일, 제목, id, 공유)`로 저장·발행 |
+| scripts/check_steps.py · check_graphs.js | 만든 화면 JSON의 알려진 실수 찾기(`--ban`·`--tips`는 자기 규칙), 그래프 식을 데스모스 계산기에 넣어 오류 찾기 |
+| scripts/find_loose_number_cells.py · find_covered_points.py · find_lagging_captures.py · find_squashed_graphs.py | `26x`가 26으로 통과할 수 있는 칸, 흰 동그라미에 가려질 수 있는 점, 반 모으기에서 빠질 수 있는 값, 눌려 보이는 그래프 찾기(후보라 사람이 봄) |
 | scripts/make_public_zip.sh | 공개 공유용 zip 만들기(`local/` 빼고, 개인 흔적 검사) |
 | scripts/bmp_to_png.py | 한글 문서 그림 변환 |
 | scripts/sfg_draw_snippet.js · sfg_raw2png.py | 수능 도형 생성기 탭에서 그리기·SVG 받기 → PNG(figure-generator.md 3절) |

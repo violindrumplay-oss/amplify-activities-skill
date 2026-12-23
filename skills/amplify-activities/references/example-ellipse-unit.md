@@ -5,6 +5,8 @@
 - **[직접 입력]** = 그래프 수식 (블록 전체를 복사해서 그래프 편집기에 한 번에 붙여넣으면 자동으로 줄이 나뉨)
 - **[Claude 입력]** = 컴포넌트 추가 + 이름 + CL
 
+**2026-12-23 고침 (고친 코드는 아직 화면에서 확인하지 않음):** 버튼의 `resetOnChange`가 저장한 답을 지운다고 보고 짠 부분을 바꿨다. chkN이 `capture("n"): actN.pressCount`로 문제 번호를 함께 저장하고, `checked`와 gN의 `fresh`가 지금 번호와 같은 답만 쓴다. 까닭은 desmos-activity-guide.md 7절. 아래 '테스트 완료' 표시는 고치기 전 코드의 것이다.
+
 ## 화면 공통 구성 (위에서 아래 순서)
 
 | 이름 | 종류 | 역할 |
@@ -31,7 +33,7 @@
 
 ---
 
-## 화면 1: 타원의 장축의 길이  ✅ 입력·테스트 완료
+## 화면 1: 타원의 장축의 길이  ✅ 입력·테스트 완료(2026-12-23에 고치기 전 코드)
 
 ### [직접 입력] g1 그래프 수식
 ```
@@ -94,7 +96,7 @@ label:
 ```
 solved = g1.number("I") = 1
 v1 = this.cellNumericValue(1,1)
-checked = isDefined(chk1.lastValue("ans")) and v1 = chk1.lastValue("ans")
+checked = isDefined(chk1.lastValue("ans")) and chk1.lastValue("n") = act1.pressCount and v1 = chk1.lastValue("ans")
 
 resetOnChange: "${act1.pressCount}"
 disableRowChanges: true
@@ -119,7 +121,7 @@ v1 = tbl1.cellNumericValue(1,1)
 bad = isBlank(tbl1.cellContent(1,1)) or isUndefined(v1)
 
 capture("ans"): v1
-resetOnChange: "${act1.pressCount}"
+capture("n"): act1.pressCount
 
 disabled: solved or bad
 label:
@@ -132,7 +134,7 @@ label:
 solved = g1.number("I") = 1
 v1 = tbl1.cellNumericValue(1,1)
 bad = not(isBlank(tbl1.cellContent(1,1))) and isUndefined(v1)
-checked = isDefined(chk1.lastValue("ans")) and v1 = chk1.lastValue("ans")
+checked = isDefined(chk1.lastValue("ans")) and chk1.lastValue("n") = act1.pressCount and v1 = chk1.lastValue("ans")
 
 content:
   when solved "정답입니다! ✅ 다음 화면으로 이동하세요."
@@ -144,12 +146,13 @@ content:
 **g1 (그래프)**
 ```
 rgen = randomGenerator(act1.pressCount)
+fresh = chk1.lastValue("n") = act1.pressCount
 number("p"): rgen.int(2, 6)
 number("k"): rgen.int(1, 4)
 
 ans = chk1.lastValue("ans")
 number("s"):
-  when isDefined(ans) ans
+  when isDefined(ans) and fresh ans
   otherwise -1000
 
 hidden: true
@@ -235,7 +238,7 @@ label:
 solved = g2.number("I") = 1
 v1 = this.cellNumericValue(1,1)
 v2 = this.cellNumericValue(1,2)
-checked = isDefined(chk2.lastValue("a")) and v1 = chk2.lastValue("a") and v2 = chk2.lastValue("b")
+checked = isDefined(chk2.lastValue("a")) and chk2.lastValue("n") = act2.pressCount and v1 = chk2.lastValue("a") and v2 = chk2.lastValue("b")
 
 resetOnChange: "${act2.pressCount}"
 disableRowChanges: true
@@ -270,7 +273,7 @@ bad = isBlank(tbl2.cellContent(1,1)) or isUndefined(v1) or isBlank(tbl2.cellCont
 
 capture("a"): v1
 capture("b"): v2
-resetOnChange: "${act2.pressCount}"
+capture("n"): act2.pressCount
 
 disabled: solved or bad
 label:
@@ -285,7 +288,7 @@ v1 = tbl2.cellNumericValue(1,1)
 v2 = tbl2.cellNumericValue(1,2)
 bad1 = not(isBlank(tbl2.cellContent(1,1))) and isUndefined(v1)
 bad2 = not(isBlank(tbl2.cellContent(1,2))) and isUndefined(v2)
-checked = isDefined(chk2.lastValue("a")) and v1 = chk2.lastValue("a") and v2 = chk2.lastValue("b")
+checked = isDefined(chk2.lastValue("a")) and chk2.lastValue("n") = act2.pressCount and v1 = chk2.lastValue("a") and v2 = chk2.lastValue("b")
 
 content:
   when solved "정답입니다! ✅ 다음 화면으로 이동하세요."
@@ -297,6 +300,7 @@ content:
 **g2 (그래프)**
 ```
 rgen = randomGenerator(act2.pressCount)
+fresh = chk2.lastValue("n") = act2.pressCount
 number("c"): rgen.int(1, 4)
 number("m"): rgen.int(1, 3)
 number("d"): rgen.int(0, 1)
@@ -304,10 +308,10 @@ number("d"): rgen.int(0, 1)
 a = chk2.lastValue("a")
 b = chk2.lastValue("b")
 number("s_{1}"):
-  when isDefined(a) a
+  when isDefined(a) and fresh a
   otherwise -1000
 number("s_{2}"):
-  when isDefined(b) b
+  when isDefined(b) and fresh b
   otherwise -1000
 
 hidden: true
@@ -392,7 +396,7 @@ label:
 ```
 solved = g3.number("I") = 1
 v1 = this.cellNumericValue(1,1)
-checked = isDefined(chk3.lastValue("ans")) and v1 = chk3.lastValue("ans")
+checked = isDefined(chk3.lastValue("ans")) and chk3.lastValue("n") = act3.pressCount and v1 = chk3.lastValue("ans")
 
 resetOnChange: "${act3.pressCount}"
 disableRowChanges: true
@@ -417,7 +421,7 @@ v1 = tbl3.cellNumericValue(1,1)
 bad = isBlank(tbl3.cellContent(1,1)) or isUndefined(v1)
 
 capture("ans"): v1
-resetOnChange: "${act3.pressCount}"
+capture("n"): act3.pressCount
 
 disabled: solved or bad
 label:
@@ -430,7 +434,7 @@ label:
 solved = g3.number("I") = 1
 v1 = tbl3.cellNumericValue(1,1)
 bad = not(isBlank(tbl3.cellContent(1,1))) and isUndefined(v1)
-checked = isDefined(chk3.lastValue("ans")) and v1 = chk3.lastValue("ans")
+checked = isDefined(chk3.lastValue("ans")) and chk3.lastValue("n") = act3.pressCount and v1 = chk3.lastValue("ans")
 
 content:
   when solved "정답입니다! ✅ 다음 단원으로 이동하세요."
@@ -442,13 +446,14 @@ content:
 **g3 (그래프)**
 ```
 rgen = randomGenerator(act3.pressCount)
+fresh = chk3.lastValue("n") = act3.pressCount
 number("i"): rgen.int(1, 32)
 number("e_{0}"): rgen.int(0, 1)
 number("f_{0}"): rgen.int(0, 1)
 
 ans = chk3.lastValue("ans")
 number("s"):
-  when isDefined(ans) ans
+  when isDefined(ans) and fresh ans
   otherwise -1000
 
 hidden: true

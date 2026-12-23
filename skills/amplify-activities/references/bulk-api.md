@@ -78,10 +78,12 @@
   - 본문: `{update:{title, color, description, sharing, items}, editToken, finish:true, updateToLatestParentEdition:true}`
   - 여기 쓰는 editToken은 컬렉션 편집 화면을 열 때 나가는 `refresh-claim` 요청에 실려 있다(숨긴 iframe에서 XHR send를 가로채 잡음).
   - items 순서를 새로 짜서 보내면 섹션과 순서가 한 번에 정리된다. 드래그가 필요 없다.
+  - **editToken을 꺼내지 않는 법** ✅ 2026-12-23: 컬렉션 편집 화면에서 XHR `send`를 가로채, [발행]이 보내는 `update` 본문의 `update.items`만 새 배열로 바꾸고 나머지(`seed` 등)는 그대로 보낸다. 무언가 하나 바꿔야(섹션 추가 등) [발행]이 켜진다. 바꾼 것은 새 items에 없으니 남지 않는다
+- 소개 글: `description`의 paragraph에 `content:[{type:'text', text:'…'}]`를 넣는다. 활동이 많으면 순서(섹션 이름, 활동 ID)를 JSON 파일로 만들어 로컬 서버(2절)로 읽는다.
 - **하나씩 넣기:** `POST /collection/set-parent-collections`
   - 본문: `{childItem:{type:'collection-activity', activityId}, updates:{[컬렉션ID]: true}}`
   - 맨 아래에 붙으므로 책 순서대로 하나씩 `await` 한다.
-- 확인은 컬렉션 페이지의 글자(`document.body.innerText`)에서 제목 줄을 뽑아 순서를 보는 것으로 한다.
+- 확인은 컬렉션 페이지의 글자(`document.body.innerText`)에서 제목 줄을 뽑아 순서를 보는 것으로 한다. 섹션 제목과 `a[href*="/activity/"]`의 순서를 만들 때 쓴 순서 파일과 견주면 이름이 같은 활동도 가려진다.
 
 ### 컬렉션 편집기 UI로 할 때 (API 전에 쓰던 방법)
 - 커스텀 목록 행의 [+] → '새 컬렉션' 또는 컬렉션 체크박스.
@@ -99,3 +101,9 @@
 - 썸네일 오른쪽 위 ✕를 실제로 클릭한 뒤, 확인 창의 '화면 삭제'를 누른다.
 - 썸네일 줄이 스크롤되면 ✕ 위치가 바뀐다. 클릭 직전에 위치를 다시 구한다.
 - 옛 화면을 지우는 일이라 사용자가 교체를 요청했을 때만 한다.
+
+## 그림판 장면이 아닌 화면 올리기 (`scripts/make_activity.js`) ✅ 2026-12-22
+- `steps_builder.py`로 만든 steps 배열(JSON 파일)을 `serve_scenes.mjs`로 열고, Amplify에 로그인된 탭에서 스크립트를 실행한 뒤 `await __make('<파일 경로>', '<제목>', <id 또는 null>, <링크 공유 true/false>)`
+- id가 없으면 새로 만들고, 있으면 화면 전체를 갈아 끼운 뒤 **발행까지** 한다. 발행을 맡지 않았으면 쓰지 않는다
+- 네 번째 값을 빼면 비공개가 된다. 링크 공유된 것을 고칠 때는 `true`를 꼭 넣는다
+- 제목은 새로 만들 때만 쓰인다

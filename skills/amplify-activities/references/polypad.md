@@ -11,3 +11,9 @@
 - 편집 창 안의 드롭다운(층·상호 작용)은 클릭이 안 먹고 클릭 → 화살표 키 → Enter로 바뀐다.
 - 폴리패드에서 바로 배정할 수도 있는데, 배정한 뒤 원본 폴리패드를 고쳐도 배정본에는 반영되지 않는다(도움말).
 - 형식이 궁금하면 `window.Polypad.create`로 보이지 않는 판을 만들어 `serialize()`로 본다.
+
+## CL에서 값 읽기 ✅검증 (2026-12-22, 미리보기)
+- 타일의 `exports`로 값을 내보내고 CL에서 `<컴포넌트 이름>.value("<이름>")`으로 읽는다
+- 빈칸 타일 예: `{name:'question-blank', mode:'question', solution:'MzU=', submitted:'', autoCheck:false, showMark:false, exports:[{name:'c1', fn:'correct', value:false}], …}` → `pp7.value("c1")`
+- `solution`은 정답을 base64로 적은 것(35 → `MzU=`)
+- `fn:"correct"`만 시험했다. 다른 `fn`은 시험하고 쓴다

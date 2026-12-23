@@ -168,13 +168,19 @@ tblN 셀 값 → (chkN 누름) capture → chkN.lastValue → gN의 s_{j} → gN
 
 **유형별로 빼는 법**
 - 탐구·연습(점수 없음): `timerN` 빼고 `actN`의 `disabled`에서 `timeLeft > 0` 조건 제거. 정답 후 잠금도 빼도 된다(`disabled: false`).
-- 고정 문제(랜덤 없음): `actN`, `timerN` 빼고, 템플릿의 `resetOnChange: "${actN.pressCount}"` 줄과 gN의 `rgen` 줄을 지운다.
+- 고정 문제(랜덤 없음): `actN`, `timerN` 빼고, 템플릿에서 `actN.pressCount`가 든 것(tblN의 `resetOnChange` 줄, chkN의 `capture("n")` 줄, `checked`의 `and chkN.lastValue("n") = actN.pressCount`)과 gN의 `rgen`·`fresh` 줄, `and fresh`를 지운다.
 
 ---
 
 ## 7. 컴포넌트 템플릿 ✅검증
 
 **사용법**: `N`을 화면 번호로 모두 바꾼다(`timerN`→`timer3`, `gN`→`g3` …). `${...}`, `"T_{left}"`의 중괄호는 그대로.
+
+**새 예시 뒤에 옛 답이 남는 것 (2026-12-23 고침. 고친 코드는 아직 화면에서 확인하지 않음)**
+- 버튼의 `resetOnChange`는 저장한 답(`lastValue`)을 지우지 않는다(10.4). 그래서 옛 코드에서는 새 문제의 답이 앞에서 낸 틀린 답과 같으면, 누르지 않아도 정답이 되고 버튼이 잠길 수 있었다
+- 고친 꼴: chkN이 누를 때의 문제 번호를 `capture("n"): actN.pressCount`로 함께 저장하고, `checked`와 gN의 `fresh`가 지금 번호와 같을 때만 그 답을 쓴다
+- tblN의 `resetOnChange`는 **입력 칸의 것**이라 그대로 둔다(새 예시 때 칸을 비움). 버튼의 것과 하는 일이 다르다. 위의 버튼 시험에서 표의 것은 따로 보지 않았으니, 새 예시 때 칸이 비는지는 미리보기로 확인한다
+- 넣은 뒤 볼 것: 오답 5 제출 → 새 예시를 눌러 답이 5인 문제가 나올 때, 5를 쓰기 전에도 쓴 뒤에도 누르기 전에는 ✅가 안 뜨는지
 
 ### 7.1 timerN — 대기 막대 그래프
 
@@ -224,7 +230,7 @@ label:
 ```
 solved = gN.number("I") = 1
 v1 = this.cellNumericValue(1,1)
-checked = isDefined(chkN.lastValue("a1")) and v1 = chkN.lastValue("a1")
+checked = isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and v1 = chkN.lastValue("a1")
 
 resetOnChange: "${actN.pressCount}"
 disableRowChanges: true
@@ -249,7 +255,7 @@ v1 = tblN.cellNumericValue(1,1)
 bad = isBlank(tblN.cellContent(1,1)) or isUndefined(v1)
 
 capture("a1"): v1
-resetOnChange: "${actN.pressCount}"
+capture("n"): actN.pressCount
 
 disabled: solved or bad
 label:
@@ -262,7 +268,7 @@ label:
 solved = gN.number("I") = 1
 v1 = tblN.cellNumericValue(1,1)
 bad = (not(isBlank(tblN.cellContent(1,1))) and isUndefined(v1))
-checked = isDefined(chkN.lastValue("a1")) and v1 = chkN.lastValue("a1")
+checked = isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and v1 = chkN.lastValue("a1")
 
 content:
   when solved "정답입니다! ✅ 다음 화면으로 이동하세요."
@@ -274,11 +280,12 @@ content:
 **gN (CL)** — `[랜덤 줄]`은 문항마다 작성(8절)
 ```
 rgen = randomGenerator(actN.pressCount)
+fresh = chkN.lastValue("n") = actN.pressCount
 [랜덤 줄: 예) number("p"): rgen.int(2, 6)]
 
 a1 = chkN.lastValue("a1")
 number("s_{1}"):
-  when isDefined(a1) a1
+  when isDefined(a1) and fresh a1
   otherwise -1000
 
 hidden: true
@@ -292,7 +299,7 @@ readOnly: true
 solved = gN.number("I") = 1
 v1 = this.cellNumericValue(1,1)
 v2 = this.cellNumericValue(1,2)
-checked = isDefined(chkN.lastValue("a1")) and v1 = chkN.lastValue("a1") and v2 = chkN.lastValue("a2")
+checked = isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and v1 = chkN.lastValue("a1") and v2 = chkN.lastValue("a2")
 
 resetOnChange: "${actN.pressCount}"
 disableRowChanges: true
@@ -327,7 +334,7 @@ bad = isBlank(tblN.cellContent(1,1)) or isUndefined(v1) or isBlank(tblN.cellCont
 
 capture("a1"): v1
 capture("a2"): v2
-resetOnChange: "${actN.pressCount}"
+capture("n"): actN.pressCount
 
 disabled: solved or bad
 label:
@@ -341,7 +348,7 @@ solved = gN.number("I") = 1
 v1 = tblN.cellNumericValue(1,1)
 v2 = tblN.cellNumericValue(1,2)
 bad = (not(isBlank(tblN.cellContent(1,1))) and isUndefined(v1)) or (not(isBlank(tblN.cellContent(1,2))) and isUndefined(v2))
-checked = isDefined(chkN.lastValue("a1")) and v1 = chkN.lastValue("a1") and v2 = chkN.lastValue("a2")
+checked = isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and v1 = chkN.lastValue("a1") and v2 = chkN.lastValue("a2")
 
 content:
   when solved "정답입니다! ✅ 다음 화면으로 이동하세요."
@@ -353,15 +360,16 @@ content:
 **gN (CL)**
 ```
 rgen = randomGenerator(actN.pressCount)
+fresh = chkN.lastValue("n") = actN.pressCount
 [랜덤 줄]
 
 a1 = chkN.lastValue("a1")
 number("s_{1}"):
-  when isDefined(a1) a1
+  when isDefined(a1) and fresh a1
   otherwise -1000
 a2 = chkN.lastValue("a2")
 number("s_{2}"):
-  when isDefined(a2) a2
+  when isDefined(a2) and fresh a2
   otherwise -1000
 
 hidden: true
@@ -381,7 +389,7 @@ c2 = this.cellContent(1,2)
 n2 = when c2="A" 1 when c2="B" 2 when c2="C" 3 when c2="D" 4 when c2="E" 5 when c2="F" 6 when c2="G" 7 when c2="H" 8 otherwise 0
 c3 = this.cellContent(1,3)
 n3 = when c3="A" 1 when c3="B" 2 when c3="C" 3 when c3="D" 4 when c3="E" 5 when c3="F" 6 when c3="G" 7 when c3="H" 8 otherwise 0
-checked = isDefined(chkN.lastValue("a1")) and n1 = chkN.lastValue("a1") and n2 = chkN.lastValue("a2") and n3 = chkN.lastValue("a3")
+checked = isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and n1 = chkN.lastValue("a1") and n2 = chkN.lastValue("a2") and n3 = chkN.lastValue("a3")
 
 resetOnChange: "${actN.pressCount}"
 disableRowChanges: true
@@ -429,7 +437,7 @@ bad = n1 = 0 or n2 = 0 or n3 = 0
 capture("a1"): n1
 capture("a2"): n2
 capture("a3"): n3
-resetOnChange: "${actN.pressCount}"
+capture("n"): actN.pressCount
 
 disabled: solved or bad
 label:
@@ -447,7 +455,7 @@ n2 = when c2="A" 1 when c2="B" 2 when c2="C" 3 when c2="D" 4 when c2="E" 5 when 
 c3 = tblN.cellContent(1,3)
 n3 = when c3="A" 1 when c3="B" 2 when c3="C" 3 when c3="D" 4 when c3="E" 5 when c3="F" 6 when c3="G" 7 when c3="H" 8 otherwise 0
 bad = (not(isBlank(c1)) and n1 = 0) or (not(isBlank(c2)) and n2 = 0) or (not(isBlank(c3)) and n3 = 0)
-checked = isDefined(chkN.lastValue("a1")) and n1 = chkN.lastValue("a1") and n2 = chkN.lastValue("a2") and n3 = chkN.lastValue("a3")
+checked = isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and n1 = chkN.lastValue("a1") and n2 = chkN.lastValue("a2") and n3 = chkN.lastValue("a3")
 
 content:
   when solved "정답입니다! ✅ 다음 화면으로 이동하세요."
@@ -459,19 +467,20 @@ content:
 **gN (CL)** — 미입력 기본값 `0`
 ```
 rgen = randomGenerator(actN.pressCount)
+fresh = chkN.lastValue("n") = actN.pressCount
 [랜덤 줄: 예) number("i"): rgen.int(1, 10)]
 
 a1 = chkN.lastValue("a1")
 number("s_{1}"):
-  when isDefined(a1) a1
+  when isDefined(a1) and fresh a1
   otherwise 0
 a2 = chkN.lastValue("a2")
 number("s_{2}"):
-  when isDefined(a2) a2
+  when isDefined(a2) and fresh a2
   otherwise 0
 a3 = chkN.lastValue("a3")
 number("s_{3}"):
-  when isDefined(a3) a3
+  when isDefined(a3) and fresh a3
   otherwise 0
 
 hidden: true
@@ -700,7 +709,7 @@ content: "타원 `\\frac{x^{2}}{${u}}+\\frac{y^{2}}{${v}}=1`의 장축의 길이
 - `timeSincePress`는 다른 화면에 갔다 오면 초기화 → 대기를 건너뜀. 보이는 그래프 + 티커(7.1)로.
 - 티커는 **숨긴 그래프에서 돌지 않는다.** 화면을 나갔다 오면 20초가 다시 시작된다(건너뛰기 불가).
 - 정답 후 새 예시 버튼을 안 잠그면 문제가 바뀌어 판정 0 → 점수 소실.
-- chk 버튼 `resetOnChange: "${actN.pressCount}"` → 새 예시 때 저장된 답 초기화(이전 답으로 정답 처리 방지).
+- **버튼의 `resetOnChange`는 `timeSincePress`만 0으로 되돌린다.** `pressCount`·`lastValue`·`history`는 남는다(미리보기와 학생 화면에서 확인). 새 예시 뒤의 옛 답은 문제 번호를 함께 저장해 거른다(7절 앞머리. 아직 화면에서 확인하지 않음).
 - 형식 오류일 때 chk 버튼 `disabled` → 형식 실수가 오답으로 기록되지 않음.
 
 ### 10.5 CL 문법
@@ -722,7 +731,7 @@ content: "타원 `\\frac{x^{2}}{${u}}+\\frac{y^{2}}{${v}}=1`의 장축의 길이
 - [ ] 정답 → ✅, (평가용) 버튼들 잠김
 - [ ] 무리수·분수: `sqrt`, `/`, 정확한 소수는 정답 / 어림값은 오답
 - [ ] (대기) [새로운 예시] → 20초 카운트다운, 다른 화면에 갔다 와도 대기 중
-- [ ] 새 예시 후 표 비워짐, 이전 판정 초기화
+- [ ] 새 예시 후 표 비워짐, 이전 판정 사라짐. 새 문제의 답이 앞에 낸 답과 같아도 누르기 전에는 ✅가 안 뜸
 - [ ] (잠금) 앞 화면 미해결 시 🔒
 - [ ] 점수 합계, 실시간 반영
 - [ ] 교사 대시보드에 `correct`가 의도대로 표시
@@ -793,12 +802,13 @@ content: "타원 `\\frac{x^{2}}{${u}}+\\frac{y^{2}}{${v}}=1`의 장축의 길이
 **g1 (CL)**
 ```
 rgen = randomGenerator(act1.pressCount)
+fresh = chk1.lastValue("n") = act1.pressCount
 number("p"): rgen.int(2, 6)
 number("k"): rgen.int(1, 4)
 
 a1 = chk1.lastValue("a1")
 number("s_{1}"):
-  when isDefined(a1) a1
+  when isDefined(a1) and fresh a1
   otherwise -1000
 
 hidden: true
