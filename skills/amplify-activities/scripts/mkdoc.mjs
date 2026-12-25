@@ -4,7 +4,7 @@
 //   import { noteDoc, tipDoc, note } from './mkdoc.mjs';
 //   const comp = note('🎯 **핵심 질문**\n`(a+b)^{2}`은 왜 그럴까?');   // {'exhibit/text': {...}}
 //   step.teacherTips = { 'sample-responses': tipDoc('정답: `3`\n풀이: `f(2)=3`') };
-// 검증: node scripts/mkdoc.mjs --selftest <폴더>  → 폴더 안 발행본 JSON(GET /activity/<id>)의 모든 메모 doc을 표기로 바꿨다가 되살려 같은지 확인
+// 검증: node scripts/mkdoc.mjs --selftest <폴더>  → 폴더 안 내 활동 JSON(직접 내려받은 것)의 모든 메모 doc을 표기로 바꿨다가 되살려 같은지 확인
 // mq 안에서 안 되는 LaTeX 명령(\circ, \cdots, \cap, \cup …)은 references/gotchas.md 2절 — 유니코드 글자로 쓴다.
 import { randomUUID } from 'crypto';
 
@@ -22,7 +22,7 @@ function inline(line) {
   txt(line.slice(last));
   return out;
 }
-// 메모 doc: 문단마다 attrs.alignment 'left' (분석한 발행본 9,482문단 모두 이 꼴)
+// 메모 doc: 문단마다 attrs.alignment 'left'
 export function noteDoc(src) {
   return { type: 'doc', content: src.split('\n').map(l => { const c = inline(l); const p = { type: 'paragraph', attrs: { alignment: 'left' } }; if (c.length) p.content = c; return p; }) };
 }

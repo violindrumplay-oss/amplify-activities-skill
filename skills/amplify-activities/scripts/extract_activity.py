@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Desmos/Amplify 액티비티 JSON -> 화면별로 읽기 쉬운 Markdown 변환.
-사용법: python3 tools/extract_activity.py activity1.json [출력.md]
+사용법: python3 scripts/extract_activity.py activity1.json [출력.md]
+입력: 사용자가 직접 내려받은 자기 활동의 JSON (references/browser-automation.md 끝 절)
 """
 import json, sys
 
@@ -65,7 +66,7 @@ def components(node):
 def main():
     src = sys.argv[1]
     data = json.load(open(src, encoding="utf-8"))
-    # 옛 내보내기(DevTools Copy response)는 customLesson, GET /activity/<id> 응답은 content 아래에 steps가 있다
+    # 받은 때에 따라 customLesson이나 content 아래에 steps가 있다
     lesson = data.get("customLesson") or data.get("content") or data
     md = [f"# {lesson.get('title','(제목 없음)')}", ""]
     for i, step in enumerate(lesson.get("steps", []), 1):

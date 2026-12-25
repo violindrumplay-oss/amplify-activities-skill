@@ -4,7 +4,10 @@
 #   --tips   교사 참고 사항(teacher-moves)에 꼭 있어야 하는 말. 예) --tips 목적,근거   채점 화면의 예시 답변(sample-responses)도 봄
 #   --books  교사 참고 사항에 '쪽'이 있으면 함께 있어야 하는 책 이름
 # 걸린 것이 있으면 종료 코드 1. '경고'는 건수와 종료 코드에 넣지 않는다. 0건이어도 수학이 맞다는 뜻은 아니다. 읽기만 한다.
-import argparse, json, re, sys
+# 2026-12-24에 더한 것: 이탤릭으로 보이는 \operatorname{A}, ${}_{n}(건수) / 대문자 뒤의 프라임, 홀로 쓴 ∑, 물음 글의 수식, 표의 왼쪽 위 빈 칸, 글자만 놓은 점, correct의 pressCount, 스치는 안내(경고)
+import argparse, copy, json, re, sys
+
+import feedback_timing
 
 BAD_MQ = ['\\circ', '\\cdots', '\\ldots', '\\cap', '\\cup', '\\Leftrightarrow', '\\subset', '\\notin', '\\varnothing', '\\text', '\\begin', '\\in ']
 BAN = BOOKS = None      # --ban, --books
@@ -297,14 +300,62 @@ def stale(script, b, me, scripts, watched, same_screen):
     if press.search(alltext) and not before:
         # 눌렀는지만 보는 것(다음 물음 보이기)은 괜찮음. 답도 함께 볼 때만
         hit += [k for k, v in shown if reads(v)]
-    # correct는 지금 값으로 판정하는 것이 맞는 꼴(feedback-grading.md 1절). 누를 때 값으로 판정할 때만
+    # correct는 지금 값으로 판정하는 것이 맞는 꼴. 누를 때 값으로 판정할 때만
     hit += [k for k, v in st if k == 'correct' and press.search(full(v)) and kept.search(full(v))]
     return hit
 
 
+def shown_math(c):
+    """학생에게 보이는 수식: 메모의 mq, 글 속 역따옴표(CL·보기·표·이름표)"""
+    if c.get('doc'):
+        for t, v in texts(json.loads(c['doc'])):
+            if t == 'mq':
+                yield v
+    st = c.get('calculatorState')
+    labels = [e.get('label') or '' for e in (st.get('expressions') or {}).get('list', []) if isinstance(e, dict)] if isinstance(st, dict) else []
+    said = re.findall(r'"((?:[^"\\]|\\.)*)"', c.get('script') or '')
+    said += [ch.get('text', '') for ch in (c.get('choices') or {}).values()] + [str(x.get('content', '')) for x in (c.get('cells') or {}).values()] + labels
+    for t in said:
+        yield from re.findall(r'`([^`]*)`', t)
+
+
+def new_warn(steps):
+    """2026-12-24에 더한 경고. 까닭은 gotchas.md 2·3절, screen-layout.md 7절, component-recipes.md 5절, feedback-timing.md"""
+    out = []
+    for i, s in enumerate(steps, 1):
+        for kind, c in comps(s.get('root', {})):
+            who, sc = c.get('alias') or kind, c.get('script') or ''
+            ms = list(shown_math(c))
+            p = [m for m in ms if re.search(r"[A-Z]\}?(?:'|\\prime)", m)]
+            if p:
+                out.append(f"{i}번 화면 [{who}] 대문자에 붙은 프라임이 안 보일 수 있음 → 앞에 '\\ '를 넣음: {p[0][:40]}")
+            if any(m.strip() in ('∑', '\\sum', '\\\\sum') for m in ms):
+                out.append(f'{i}번 화면 [{who}] 홀로 쓴 ∑에 회색 네모가 보임 → 역따옴표 없이 글자로')
+            if '`' in (sink(sc, 'prompt') or ''):
+                out.append(f'{i}번 화면 [{who}] 객관식의 물음 글(prompt)은 수식이 안 됨 → 바로 위 메모로')
+            if kind == 'table' and c.get('columnHeaders') and c.get('rowIds') and 'cellEditable(0,1)' not in sc.replace(', ', ','):
+                first = c['rows'][c['rowIds'][0]]
+                if first and not str(c['cells'].get(first[0], {}).get('content', '')).strip():
+                    out.append(f'{i}번 화면 [{who}] 표의 왼쪽 위 빈 칸에 글자가 써짐 → cellEditable(0,1): false')
+            if re.search(r'\w+\.pressCount\b', sink(sc, 'correct') or ''):
+                out.append(f'{i}번 화면 [{who}] correct에 pressCount → 맞게 고친 뒤 다시 안 누르면 ✕. 지금 답만 봄(점수를 지키는 평가는 그대로)')
+            st = c.get('calculatorState')
+            ls = (st.get('expressions') or {}).get('list', []) if isinstance(st, dict) else []
+            n = sum(1 for e in ls if isinstance(e, dict) and e.get('showLabel') and (e.get('label') or '').strip() and not e.get('hidden') and str(e.get('pointSize', '')) in ('0', '1', '0.1', '0.5'))
+            if n:
+                out.append(f'{i}번 화면 [{who}] 글자만 놓은 듯한 점 {n}개에 hidden이 없음 → 작은 점이 보임. hidden: true와 labelOrientation')
+    S = copy.deepcopy(steps)
+    for i, a, why in feedback_timing.wait(S):
+        if why == '넣음':
+            out.append(f'{i}번 화면 [{a}] 누른 직후 반대 안내가 스칠 수 있음 → feedback_timing.py의 wait')
+    for i, a, _ in feedback_timing.ready(S, dry=True) + feedback_timing.cross(S):
+        out.append(f'{i}번 화면 [{a}] 새로 고친 직후 그래프 값이 없어 반대 안내가 스칠 수 있음 → feedback_timing.py의 ready')
+    return out
+
+
 def warn(steps):
     """건수에 넣지 않는 경고"""
-    out = []
+    out = new_warn(steps)
     cs = [(i, k, c) for i, s in enumerate(steps, 1) for k, c in comps(s.get('root', {}))]
     scripts = {c['alias']: c.get('script') or '' for _, _, c in cs if c.get('alias')}
     btn = {}
@@ -439,6 +490,12 @@ def check(steps):
             sc = c.get('script') or ''
             for g in glued(c):
                 add(i, who, '수식의 \\, 가 학생 화면에 쉼표로 보임 → 뺌' if g == '\\,' else f'명령 뒤에 글자가 붙음: {g} → 빈칸을 넣음')
+            flat = re.sub(r'\\+', lambda m: '\\', json.dumps(c, ensure_ascii=False))
+            it = sorted(set(re.findall(r'\\operatorname\{[A-Z]{1,3}\}', flat)))
+            if it:
+                add(i, who, f'이탤릭으로 보임: {it[0]} → \\mathrm')
+            if re.search(r'\$\{\s*\}', sc):
+                add(i, who, '${}가 값 넣기로 읽혀 안내가 통째로 사라짐 → $를 뺌(역따옴표 안에 {}_{n})')
             a = c.get('alias')
             if a:
                 if a in seen:

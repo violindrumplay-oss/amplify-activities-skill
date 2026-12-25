@@ -1,6 +1,6 @@
 // 액티비티 속 그래프의 식을 진짜 데스모스 계산기에 넣어 오류 난 식을 찾는다. 읽기만 하고 저장하지 않는다.
-// 쓰는 법: classroom.amplify.com/activity/<아무 id> 탭(계산기가 이미 실려 있음)에서 이 글을 실행한 뒤
-//   const r = await __graphErr(['<액티비티 id 24자>' 또는 '<serve_scenes.mjs 루트 아래 steps.json 경로>', …]); JSON.stringify([r, __graphCnt, __graphWant])
+// 쓰는 법: 내 활동의 액티비티 페이지 탭(계산기가 이미 실려 있음)에서 이 글을 실행한 뒤
+//   const r = await __graphErr(['<serve_scenes.mjs 루트 아래 steps.json 경로>', …]); JSON.stringify([r, __graphCnt, __graphWant])
 //   → {키: [[화면, 그래프, 식, 오류 글], …]}. __graphCnt(읽은 식)와 __graphWant(있는 식)가 같아야 다 본 것
 // 먼저 틀린 식(y=x\left\{x\ne 0\right\})이 든 파일로 잡히는지 본다. 못 잡는 것은 references/gotchas.md 8절
 window.__graphErr = async keys => {
@@ -10,9 +10,7 @@ window.__graphErr = async keys => {
   const calc = Desmos.GraphingCalculator(div, {expressions: false});
   for (const k of keys) {
     out[k] = [];
-    const steps = /^[0-9a-f]{24}$/.test(k)
-      ? (await (await fetch('/activity/' + k, {headers: {accept: 'application/json'}, cache: 'no-store'})).json()).content.steps
-      : await (await fetch('http://127.0.0.1:8765/file?p=' + encodeURIComponent(k) + '&v=' + Date.now())).json();
+    const steps = await (await fetch('http://127.0.0.1:8765/file?p=' + encodeURIComponent(k) + '&v=' + Date.now())).json();
     for (let i = 0; i < steps.length; i++) for (const g of graphs(steps[i])) {
       const c = typeof g.calculatorState === 'string' ? JSON.parse(g.calculatorState) : g.calculatorState;
       if (!c?.expressions?.list?.length) continue;

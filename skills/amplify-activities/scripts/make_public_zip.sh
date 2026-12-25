@@ -25,7 +25,8 @@ if [ -f "$EXC" ]; then
   done
 fi
 # md 안의 공개판 제외 표시를 지운다: 줄 끝 <!-- public:omit --> 는 그 줄, <!-- public:omit-start --> ~ <!-- public:omit-end --> 는 구간 전체
-python3 - "$TMP/$NAME" <<'PY' || exit 2
+PY=python3; "$PY" -c '' 2>/dev/null || PY=python   # Windows의 python3은 스토어 연결용일 수 있음
+"$PY" - "$TMP/$NAME" <<'PY' || exit 2
 import os, re, sys
 root = sys.argv[1]; bad = 0
 for d, _, fs in os.walk(root):
@@ -68,6 +69,6 @@ if [ -f "$PAT" ]; then
   fi
 fi
 # 임시 이름으로 만든 뒤 바꿔 끼운다(실패해도 기존 zip은 그대로)
-python3 -c "import shutil,sys; shutil.make_archive(sys.argv[1],'zip',sys.argv[2],sys.argv[3])" "$TMP/out" "$TMP" "$NAME"
+"$PY" -c "import shutil,sys; shutil.make_archive(sys.argv[1],'zip',sys.argv[2],sys.argv[3])" "$TMP/out" "$TMP" "$NAME"
 mv -f "$TMP/out.zip" "$OUT"
 echo "만듦: $OUT"

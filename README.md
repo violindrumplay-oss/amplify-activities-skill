@@ -25,7 +25,7 @@ Claude가 **Amplify Classroom(구 데스모스 클래스룸) Activity Builder** 
 
 ## 주의
 
-- 편집기 자동화 일부(그림 올리기 `/s3/uploadDataUrl`, 액티비티 내보내기 `GET /activity/<id>`)는 **공식 API가 아니라** 편집기가 속으로 쓰는 주소를 로그인한 자기 계정으로 부르는 방식입니다. Amplify가 사이트를 바꾸면 깨질 수 있고, Amplify 이용약관 안에서 **자기 계정·자기 자료에만** 쓰세요.
+- [Amplify 사용 정책](https://amplify.com/acceptable-use-policy/)은 스크립트로 자료를 모으는 것을 금지합니다. 이 스킬은 학생 응답이나 다른 사람의 활동을 스크립트로 받지 않고, 비공식 주소로 대량 작업을 하지 않습니다. Claude in Chrome으로 편집기를 조작하는 것이 허용되는지는 Amplify에 확인하지 않았으니, 쓰기 전에 약관을 직접 확인해 주세요. 자세한 것은 [references/terms.md](skills/amplify-activities/references/terms.md)에 있습니다.
 - CL 공식 문서는 저작권 때문에 사본을 넣지 않았습니다. Claude가 필요할 때 [원본](https://classroom.amplify.com/computation-layer/documentation?lang=ko)을 엽니다.
 - 도형 그림은 [수능 도형 생성기](https://suneung-figure-generator.pages.dev/)를 씁니다(제작자 허락을 받아 사용법을 넣었습니다).
 - Amplify·Desmos와 관계없는 개인이 만든 비공식 스킬입니다.

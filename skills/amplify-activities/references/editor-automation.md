@@ -30,8 +30,7 @@ browser-automation.md(컴포넌트를 하나씩 추가하는 기본 절차)보�
 - paste할 때 감싸는 꼴: `{version:3, stepConfig:{version:1, steps:[화면]}, licenses:[], retailAssetIds:[], copyType:'screen'}`. 화면·컴포넌트 `id`는 `crypto.randomUUID()`로 새로 만들어 넣으면 된다.
 - **두 단 폭 = 화면의 `columnWidth`** ✅검증(2026-12-09): `'one-third'`·`'two-third'`·`'default'`, 함께 `alignment:'default'`. 빼고 paste하면 저장 뒤에도 키가 없고, 한 단 화면에서는 `one-third`와 같은 크기다.
   - `two-third` = 왼쪽 열이 2/3, `default` = 반반. 미리보기(1920px 창)에서 그림판 폭: 한 단 약 1,200px → two-third 왼쪽 약 650px → default 480px. **그림판·큰 그림을 두 단에 넣으면 절반 가까이 작아진다.**
-  - 관행: 그래프 화면은 `two-third`(왼쪽 = 그래프 하나만, 오른쪽 = 안내·질문·입력), 읽을 글 + 쓸 칸은 `default`, 나머지는 한 단. 정사각 축 그래프는 viewport 가로÷세로 1.351에 맞췄다.
-- **교사용 팁 = 화면의 `teacherTips`** ✅검증(2026-12-09, save API·paste 모두 남음): 편집기 '교사용 팁' 창의 탭과 키가 짝이다 — 교사 참고 사항 `teacher-moves`, 예시 답변 `sample-responses`, 학생 도움말 `student-support`(Standards 탭은 평가용 액티비티에서만). 값은 문서 객체이고 문단에 attrs를 넣지 않는다. 학생 화면에는 안 보이고, 교사 미리보기 아래 버튼과 대시보드에 나온다.
+- **교사용 팁 = 화면의 `teacherTips`** ✅검증(2026-12-09, paste로 남음): 편집기 '교사용 팁' 창의 탭과 키가 짝이다 — 교사 참고 사항 `teacher-moves`, 예시 답변 `sample-responses`, 학생 도움말 `student-support`(Standards 탭은 평가용 액티비티에서만). 값은 문서 객체이고 문단에 attrs를 넣지 않는다. 학생 화면에는 안 보이고, 교사 미리보기 아래 버튼과 대시보드에 나온다.
   ```js
   const tip = lines => ({schemaKey:'document', version:3, content:{type:'doc', content: lines.map(c => ({type:'paragraph', content:c}))}});
   step.teacherTips = {
@@ -41,15 +40,15 @@ browser-automation.md(컴포넌트를 하나씩 추가하는 기본 절차)보�
   라벨 관행: `정답:`·`풀이:`·`힌트:`·`도달 목표:`. 같은 문장을 모든 화면에 복사해 넣지 않는다(교사에게 쓸모가 없다).
 - 화면 제목(`title`)은 넣어도 된다. 다만 학생 화면에서 제목 한 줄만큼 아래 컴포넌트가 줄어든다(그림판 화면이면 폭이 약 8% 준다).
 - **컴포넌트 JSON 꼴(2026-11-12 편집기에서 만든 것을 copy해 확인)**
-  - CL은 컴포넌트 안의 **`script`** 문자열 칸(예: `"script":"correct: this.numericValue = 5\nsuffix: …"`). 컴포넌트 이름(편집기 왼쪽 위 '레이블 없는 …' 칸)은 **`alias`**(영문·숫자만 남음 — 'BD의 길이'를 치면 'BD').
+  - CL은 컴포넌트 안의 **`script`** 문자열 칸(예: `"script":"correct: …\nsuffix: …"`. 수를 받는 칸의 `correct`는 answer-checking.md 1.3). 컴포넌트 이름(편집기 왼쪽 위 '레이블 없는 …' 칸)은 **`alias`**(영문·숫자만 남음 — 'BD의 길이'를 치면 'BD').
   - 메모 `exhibit/text`: `{text:'', background:{type:'blank'}, noteType:'note', id, doc: JSON.stringify(ProseMirror 문서)}` — 글은 `doc`에 들어간다. 문단 하나: `{type:'doc', content:[{type:'paragraph', attrs:{alignment:'left'}, content:[{type:'text', text:'…'}]}]}`(`indent:0`은 있어도 없어도 된다).
-    - 흔히 쓰는 노드는 `paragraph`·`text`·`mq`, 표시 `strong`·`link`다. 줄바꿈 = 새 문단, 빈 줄 = `content` 없는 문단, 목록은 `①`·`1)`로 시작하는 문단.
+    - 메모 doc은 노드 `paragraph`·`text`·`mq`, 표시 `strong`·`link`만 쓴다. 줄바꿈 = 새 문단, 빈 줄 = `content` 없는 문단, 목록은 `①`·`1)`로 시작하는 문단.
     - 굵게 `{type:'text', text:'핵심 질문', marks:[{type:'strong'}]}` · 수식 `{type:'mq', content:[{type:'text', text:'(a+b)^{2}'}]}` · 링크 `{type:'text', text:'원본', marks:[{type:'link', attrs:{href:'https://…', title:null, target:'_blank'}}]}`. `mq` 안에서 안 되는 명령은 gotchas.md 2절.
     - 짧은 표기(`**굵게**`, `` `LaTeX` ``, `[글](주소)`, 한 줄 = 한 문단)로 만드는 생성기: `scripts/mkdoc.mjs`(`note()`, `noteDoc()`, `tipDoc()`).
     - CL `content:`로만 글을 넣는 메모는 doc을 빈 문단 하나로 둔다.
   - 수식 답변 `input/expression`: `{showPeerResponses:false, explainResponse:false, id, alias, script}`.
   - 객관식 `multiple-choice`: `{choices:{'c-1':{id:'c-1', text:'있다'}, …}, choiceIds:['c-1', …], multipleChoiceType:'simple', showExplanation:false, showPeerResponses:false, randomizeChoices:false, id, script}`. 정답 키 대신 CL `correct: this.isSelected(2)`로도 된다.
-  - 자유 답변 `input/text`: `{showPeerResponses:true, shouldShowUploadAudioButton, shouldShowUploadImageButton, shouldShowTypeMathButton, shouldShowLargeBoxButton, shouldShowTextFormattingButton, id}`. 친구 응답 보기(`showPeerResponses`)는 생각을 나누는 질문(왜·논쟁·일반화)에서만 켜고, 예상·사실 확인·성찰에서는 끄는 관행이 좋다(lesson-flow.md).
+  - 자유 답변 `input/text`: `{showPeerResponses:true, shouldShowUploadAudioButton, shouldShowUploadImageButton, shouldShowTypeMathButton, shouldShowLargeBoxButton, shouldShowTextFormattingButton, id}`. 친구 응답 보기(`showPeerResponses`)는 생각을 나누는 질문(왜·논쟁·일반화)에서만 켜고, 예상·사실 확인·성찰에서는 끈다.
   - 객관식 정답 키: `answerKey:{choiceIds:{'<선택지 id>':true}}`(선택지 키는 uuid여도 됨). 판정은 `matchesKey`.
   - 순서 맞추기 `reorder`: `{items:{<id>:{text}}, itemIds:[…], hasAnswerKey:true, topString:'처음', bottomString:'끝', id, alias}`, 판정은 CL `x.matchesKey`.
   - 그림판 `sketch`: `{version:2, background:{type:'image', img:주소}, enabledTools:{points:false, line:true, pencil:true, math:true, text:true}, isColorPickerEnabled:true, isClearEnabled:true, isEraserEnabled:true, aspectRatio:'16:9', id, script?}`. 처음 고를 도구는 CL `initialTool: sketchTools.line`. 그림판 ⋯ 메뉴에는 도구 켜고 끄기·White background만 있고 비율 설정은 없다.
@@ -77,7 +76,7 @@ window.__C = c;   // c.getState(), c.setState(state)
 
 ## 4. 그래프 그리기 세부 (목록 편집 모드) ✅검증
 - **점을 정수 점에 맞춰 끌게 하기**: 톱니(목록 편집) 모드에서 슬라이더 줄의 `□ ≤ a ≤ □  간격: □`에 간격 1. `round()`가 필요 없다.
-- **점 이름표**: 점 줄 아래 "레이블" 체크 → 글자 입력. 비워 두면 좌표가 뜬다. 좌표가 뜨는 걸 막으려면 `showLabel:true, label:" "`(공백 라벨).
+- **점 이름표**: 점 줄 아래 "레이블" 체크 → 글자 입력. 비워 두면 좌표가 뜬다. 그래프 전체에서 좌표가 뜨는 걸 막으려면 CL에 `trace: false`(끄는 점과 누르는 점은 그대로 됨, 2026-12-23 학생 화면), 점 하나만이면 `showLabel:true, label:" "`(공백 라벨). 글자만 놓을 때는 `hidden:true, showLabel:true, labelOrientation:"center"`(screen-layout.md 7절).
 - **끌기 끄기/방향**: 스타일 메뉴의 "드래그" 토글과 ↔ / ↕ / ✥ 아이콘. CL이 값을 넣는 점은 끌기를 끈다. 스타일 메뉴는 줄 위치에 따라 위·아래로 열려 좌표가 매번 다르다 → 열 때마다 스크린샷으로 확인(방향 아이콘을 잘못 누른 적 있음).
 - **기존 그래프에 줄 추가**: 목록 맨 끝 빈 줄 클릭 후 수식 블록 붙여넣기. 긴 목록은 `scrollIntoView`.
 - 미리보기는 학생 상태를 기억할 때가 있다(편집만으로 초기화된다고 믿지 않는다) → 그래프를 바꿨으면 페이지 새로고침 후 미리보기를 다시 열어 초기 상태를 확인한다.
@@ -106,14 +105,14 @@ window.__C = c;   // c.getState(), c.setState(state)
 3. 그 주소로 화면 JSON(1절의 이미지 화면 예)을 만들어 원하는 화면 뒤에서 차례로 paste.
 4. 임시 화면은 copy로 확인한 뒤 삭제.
 
-### 슬라이드 장면을 원본 해상도로 수십 장 넣기 ✅검증 (2026-11-12, 63장)
+### 슬라이드 장면을 수십 장 넣기 ✅검증 (2026-11-12, 63장)
 슬라이드(HTML)로 만든 수업 장면을 학생 화면으로 옮길 때. 보기만 하는 장면은 **미디어**, 학생이 써넣는 장면은 **그림판 배경**으로.
 1. **PNG 만들기(로컬):** 헤드리스 크롬으로 1920×1080 스크린샷. `npm i playwright-core && npx playwright-core install chromium`(약 126MB, 시스템 크롬 없이 됨) → `page.setContent(장면 HTML)` → `document.fonts.ready` → `screenshot({clip:{x:0,y:0,width:1920,height:1080}})`. 한글은 Google Fonts `Noto Sans KR`, 변수 이탤릭은 `Tinos`를 `<link>`로 불러 `display=block`.
 2. **편집기 탭에 파일 넣기:** 페이지에 `<input type=file multiple>`을 하나 만들고 Claude in Chrome `file_upload`로 PNG를 한꺼번에(한 번에 10MB 미만) 넣는다.
-3. **원본 해상도로 업로드:** 편집기의 그림판 '커스텀 이미지'로 올리면 **1243×699로 줄여서** 올렸다(검증 때 1920×1080 장면. '그림판 배경이 흐리게 깨진다'의 원인). 올린 뒤 이미지 주소를 열어 실제 크기를 확인한다. 대신 편집기가 쓰는 업로드 API를 페이지 JS로 직접 부른다.
-   - `POST /s3/uploadDataUrl`, 본문 `{"url":"data:image/png;base64,…","keyPrefix":"activitybuilder/"}`(끝의 `/`까지 정확히 — 없으면 400 `Unexpected keyPrefix value`, 빠지면 `Expected a keyPrefix`), 응답 본문이 `https://uploads.desmos.com/activitybuilder/<32자>` 주소.
-   - 2026-11 후반에는 헤더 없이 `fetch(…, {credentials:'include'})`(편집기 탭의 쿠키)만으로 200이 나온다. 401·403이면 편집기 탭을 새로고침하거나 다시 로그인한 뒤 같은 탭에서 다시 부른다.
-   - 받은 주소는 `localStorage`에 저장해 두면 탭이 바뀌어도 이어서 쓸 수 있다. 45초 제한 → 15~20장씩 나눠 올린다.
+3. **올리기:** 편집기의 올리기 칸을 쓴다. 보기만 하는 장면은 미디어, 써넣는 장면은 그림판의 '커스텀 이미지'.
+   - 그림판 배경은 **1243×699로 줄어들었다**(검증 때 1920×1080 장면). 글자가 흐려지지 않게 장면의 글자를 크게 하고 선을 굵게 만든다. 올린 뒤 학생 미리보기에서 본다.
+   - 올린 화면을 복사한 JSON에 이미지 주소가 들어 있다(1절).
+   - 45초 제한이 있어 여러 장이면 나눠 올린다.
 4. **화면 만들기:** 장면마다 한 단 화면 JSON(위 '컴포넌트 JSON 꼴')을 만들어 paste. 미디어 `{'exhibit/image':{alt, img, id}}`, 그림판 `sketch.background={type:'image', img}`. 예제에는 그림판 아래 메모 + 수식 답변(6절 suffix 피드백), 하나 고르기는 미디어 + 객관식.
 5. **맨 앞 빈 화면:** 새 액티비티의 1번 빈 화면 뒤에 차례로 paste한 다음, 1번을 copy로 확인하고 지우면 표지가 1번이 된다(드래그 불필요).
 - 화면 목록을 맨 앞으로 되돌릴 때 '왼쪽으로 화면 스크롤' 버튼은 JS `.click()`이 안 먹는다 → 실제 클릭(computer left_click)을 여러 번.
@@ -122,8 +121,8 @@ window.__C = c;   // c.getState(), c.setState(state)
 ### 수백 장·여러 액티비티일 때
 - 편집기 paste는 한 번에 13장 이하로 한다. 16장은 45초 제한에 걸렸다. 그래도 끝까지 들어가긴 했다.
 - `browser_batch` 하나에 액티비티 둘(합계 25장 안팎)이 알맞다. 30장을 넘으면 시간 초과가 난다. 그래도 작업은 끝까지 진행되니 `get_page_text`로 화면 수를 확인한다.
-- 더 많으면 편집기를 클릭하지 않는 대기열 API로 바꾼다(bulk-api.md). 교과서 장면은 textbook-scenes.md.
-- 썸네일을 편집기로 넣을 때: 왼쪽 위 제목 클릭(액티비티 정보 편집) → 이미지 칸의 file input에 `file_upload` → 저장 → 발행. 제목이 짧으면 제목 글자 위를 눌러야 열린다. 대량이면 저장 데이터의 `thumb`에 업로드 주소를 넣는다.
+- 더 많으면 여러 번에 나눈다. 교과서 장면은 textbook-scenes.md.
+- 썸네일을 편집기로 넣을 때: 왼쪽 위 제목 클릭(액티비티 정보 편집) → 이미지 칸의 file input에 `file_upload` → 저장 → 발행. 제목이 짧으면 제목 글자 위를 눌러야 열린다.
 - 페이지에 임시 `<input type=file>`을 붙일 때는 화면 밖(`left:-9999px`)에 둔다. 왼쪽 위에 두었더니 제목을 누르다 OS '열기' 창이 떴다.
 
 ### 이미 있는 화면 하나를 바꿔 끼우기 ✅검증
@@ -138,14 +137,15 @@ window.__C = c;   // c.getState(), c.setState(state)
 ## 6. 학생에게 정답 여부 보여 주기 ✅검증
 - `correct:` 싱크는 **교사 대시보드 ✓/✗만** 만든다. 학생에게는 아무것도 안 보인다.
 - 수식 답변(`input/expression`):
-  `suffix: when this.submitted and this.numericValue = N "✅ 정답이에요!" when this.submitted "❌ 다시 생각해 보세요" otherwise ""`
-  제출해야 판정이 뜨고(입력 중 숫자 대입으로 찾기 방지), [답변 수정]하면 사라진다. `correct: this.numericValue = N`도 같이 둔다.
+  `suffix: when this.submitted and (판정) "✅ 정답이에요!" when this.submitted "❌ 다시 생각해 보세요" otherwise ""`
+  제출해야 판정이 뜨고(입력 중 숫자 대입으로 찾기 방지), [답변 수정]하면 사라진다. `correct: this.submitted and (판정)`도 같이 둔다.
+  `(판정)`을 `this.numericValue = N`으로만 쓰면 `3x`, `y=3`도 정답이 된다 → 막는 조건과 여유를 둔 비교(`scripts/answer_guards.py`의 `not_number()`, `near()`)를 쓴다. 잠글 때는 이유를 칸 아래 메모에도(answer-checking.md 1.3).
 - 객관식: 컴포넌트를 늘리지 않고 객관식 자체의 `prompt` 싱크에 띄운다(질문은 따로 메모에 두는 경우).
   `prompt: when this.submitted and this.matchesKey "✅ 정답이에요!" when this.submitted "❌ 다시 생각해 보세요" otherwise ""`
   다중 선택도 `matchesKey`로 판정된다(정답 키는 편집기에서 체크).
-- `errorMessage`는 칸 오른쪽 ⚠ 아이콘만 보이고 문구는 마우스를 올려야 나온다 → 크롬북·태블릿에서 놓치기 쉬워 피드백 용도로 쓰지 않는다.
+- `errorMessage`는 글이 있으면 [제출]을 잠그면서 칸 오른쪽 ⚠ 아이콘만 보이고 문구는 마우스를 올려야 나온다 → 크롬북·태블릿에서 놓치기 쉬워 피드백 용도로 쓰지 않는다.
 - [메모] 팔레트 버튼은 선택한 컴포넌트 뒤가 아니라 **맨 위**에 메모를 넣는다. 편집기 UI로 만들 때 피드백 메모를 따로 넣으면 드래그가 필요하니 위의 sink 방식을 쓴다.
-- **화면을 JSON으로 만들면** 순서를 직접 정하므로 입력 바로 아래 메모에 피드백을 둘 수 있다. 힌트·풀이처럼 여러 줄이면 이쪽이 낫다 → cl-patterns.md '제출 뒤 3단계 피드백'. 짧은 ✅/❌만이면 suffix.
+- **화면을 JSON으로 만들면** 순서를 직접 정하므로 입력 바로 아래 메모에 피드백을 둘 수 있다. 힌트·풀이처럼 여러 줄이면 이쪽이 낫다. 짧은 ✅/❌만이면 suffix.
 
 ## 7. javascript_tool 쓰는 요령
 - **여러 Claude 세션·서브에이전트가 같은 Claude in Chrome 확장을 쓰면 선택된 브라우저가 저절로 바뀐다**(2026-11-12: 작업 중 'Tab … is not in Claude's tab group' 오류가 되풀이됨). 긴 편집기 작업 전에는 다른 세션·에이전트가 크롬을 쓰지 않게 하고(서브에이전트 지시에 '크롬 도구 쓰지 말 것'), 바뀌면 `list_connected_browsers` → `select_browser`로 되돌린다. 페이지의 `window` 변수·localStorage는 탭에 그대로 남아 있다.
@@ -154,15 +154,16 @@ window.__C = c;   // c.getState(), c.setState(state)
 - 한 호출 45초 제한. 화면 여러 장 작업은 2~3장씩 나눈다.
 
 ## 8. 학생 화면 테스트 추가 요령
+(전역 이름, 가려진 창, 저장되기 전의 새로 고침 같은 함정은 student-testing.md)
 - 버튼은 `find`로 ref를 얻어 클릭한다(첫 좌표 클릭이 무시되는 일이 잦음). "로그인 없이 계속하기", 이름 칸("이름을 입력하세요:"), [다음 화면]도 ref로.
 - 탭마다 화면 높이가 달라 그래프 픽셀 위치가 다를 수 있다 → 탭마다 스크린샷. 같은 크기면 `픽셀 = 원점 + 칸당픽셀×좌표`로 점을 정확히 끈다.
-- `aggregate`는 새로고침 없이 실시간 반영됐다. 챌린지 갤러리는 바로 안 뜰 때가 있다 → 학생 URL 새로고침.
+- `aggregate`는 새로고침 없이 반영되지만 열어 둔 화면에는 20~30초 늦게 더해진다(component-recipes.md '반 전체 모으기'). 챌린지 갤러리는 바로 안 뜰 때가 있다 → 학생 URL 새로고침.
 - 활동 계산기: 상단 제목 옆 연필(활동 정보) → "학생 화면에 계산기 활성화하기"(사칙/공학/그래핑). 결과는 소수로 나온다.
 
 ## 9. 카드 정렬 JSON · 누르는 점 ✅검증 (2026-11-17)
 - 카드 정렬(전체 화면 컴포넌트) JSON: `{cardsort:{cards:{'c-1':{type:'text', size:'default', doc:ProseMirror 문서 문자열, text:'…'}, 'c-2':{type:'image', size:'large', img:주소, alt:'…'}}, cardIds:['c-1','c-2'], id, alias}}`. `size:'large'`가 카드 ⋯ 메뉴의 '대형 카드'. 이미지 카드는 편집기로 올려도 원본 크기(1200×800) 그대로였다. 화면 안내는 화면 JSON의 `title`(제목 칸, 한 줄 — Enter로 줄이 안 나뉜다). 학생 화면에서 카드는 흩어져 놓인다.
-- 그래프 점을 눌러 고르기: 점 목록 `(X,Y)`에 `clickableInfo:{enabled:true, latex:'s\\to\\left\\{i=\\operatorname{index}:1-s,s\\right\\}'}`, 색은 `colorLatex:'\\left\\{s=1:O,G\\right\\}'`(O, G는 rgb 변수). 편집기 그래프 창에서 점을 누르면 `s`가 저장 상태에 들어가 버리니, 상태는 JS로 만든 calculatorState를 화면 JSON에 넣어 paste한다. 그래프 컴포넌트 키는 `input/graph`(`exhibitMode, calculatorState, aspectRatio, alias, legacyActionsOverrideSinks`), 행동 버튼 `action-button`(`resetOnNavigation, alias, script`).
+- 그래프 점을 눌러 고르기: 점 목록 `(X,Y)`에 `clickableInfo:{enabled:true, latex:'s\\to\\left\\{i=\\operatorname{index}:1-s,s\\right\\}'}`, 색은 `colorLatex:'\\left\\{s=1:O,G\\right\\}'`(O, G는 rgb 변수). **고른 점 위에 ×표 같은 표시를 겹쳐 그리면 그 표시가 누름을 가로채 다시 풀 수 없다**(학생 화면에서 봄, 2026-12-23) → 표시에도 `clickableInfo`를 준다: `s\to\left\{i=i\left[s=1\right]\left[\operatorname{index}\right]:0,s\right\}`(×표 점은 `\left(X_{1}\left[s=1\right],Y_{1}\left[s=1\right]\right)`). 편집기 그래프 창에서 점을 누르면 `s`가 저장 상태에 들어가 버리니, 상태는 JS로 만든 calculatorState를 화면 JSON에 넣어 paste한다. 그래프 컴포넌트 키는 `input/graph`(`exhibitMode, calculatorState, aspectRatio, alias, legacyActionsOverrideSinks`), 행동 버튼 `action-button`(`resetOnNavigation, alias, script`).
 - 화면 삭제는 JS 이벤트로 안 됐다(2026-11-17) → 썸네일 ✕를 실제 클릭 → 확인 창 '화면 삭제' 실제 클릭. 좌표는 `getBoundingClientRect × (스크린샷 폭 / innerWidth)`.
-- **편집기가 아예 안 열리게 된 적(2026-11-17):** 메모 `doc`에 `marks:[{type:'bold'}]`를 넣고 화면 JSON에 `title`을 넣은 화면을 paste → 그 화면 메모가 "불러오는 중 알 수 없는 오류", 새로고침하면 편집기가 빈 화면(버전 기록 없음, '초안 삭제'는 발행본으로 되돌릴 뿐). 둘 다 빼면 정상. 새 꼴을 처음 넣을 땐 **시험용 액티비티**에서 paste → 새로고침으로 편집기가 열리는지 먼저 본다. (2026-12-09: 시험 화면에 `title`·`strong`·`mq`·`teacherTips`·`columnWidth`를 넣어도 정상으로 열렸다. 원인은 잘못된 표시 이름 `bold`였을 가능성이 크다.) 빈 1번 화면에 paste하면 새 화면이 생기지 않고 1번이 채워진다(화면 수가 안 늘어 실패로 보임).
+- **편집기가 아예 안 열리게 된 적(2026-11-17):** 메모 `doc`에 `marks:[{type:'bold'}]`를 넣고 화면 JSON에 `title`을 넣은 화면을 paste → 그 화면 메모가 "불러오는 중 알 수 없는 오류", 새로고침하면 편집기가 빈 화면(버전 기록 없음, '초안 삭제'는 발행본으로 되돌릴 뿐). 둘 다 빼면 정상. 새 꼴을 처음 넣을 땐 **시험용 액티비티**에서 paste → 새로고침으로 편집기가 열리는지 먼저 본다. (2026-12-09: 시험 화면은 `title`·`strong`·`mq`·`teacherTips`·`columnWidth`를 넣고 정상으로 열렸다. 원인은 잘못된 표시 이름 `bold`였을 가능성이 크다.) 빈 1번 화면에 paste하면 새 화면이 생기지 않고 1번이 채워진다(화면 수가 안 늘어 실패로 보임).
 - 카드 정렬 정답 키(2026-11-17): 카드 정렬 선택 → 팔레트 [정답 수정] → 카드를 다른 카드 위로 끌면 묶음이 된다(`left_click_drag`, 놓을 때마다 배치가 바뀌니 카드 위치를 매번 DOM에서 읽음). 묶음 뒤에 다른 카드가 가려질 수 있다 → 묶음 아래 ⌃로 접으면 보인다. [완료] 뒤 JSON은 `cardsort.answerKey = {groupIds, groups:{'g-0':{id, cardIds:[…], x, y, collapsed}}, hadResponse}`. 정답 키가 있으면 교사 대시보드에 맞음·틀림이 뜬다(사용자 설명).
 - **기준 카드로 분류하는 카드 정렬:** 묶음 이름 대신 '기준 카드'(무엇끼리 모으는지 적은 카드, 이미지 카드 `size:'large'`로 크게)를 함께 섞어 두고, 학생이 각 카드를 기준 카드 위로 모으게 할 수 있다. 정답 키를 넣을 때 **기준 카드도 그 묶음에 넣는다**(학생도 기준 카드를 끌어 모으므로). 이미지 카드에는 기준 글을 대체 텍스트(`alt`)로 그대로 적어 둔다(읽어 주기·대시보드용).

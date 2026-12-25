@@ -7,6 +7,8 @@
 
 **2026-12-23 고침 (고친 코드는 아직 화면에서 확인하지 않음):** 버튼의 `resetOnChange`가 저장한 답을 지운다고 보고 짠 부분을 바꿨다. chkN이 `capture("n"): actN.pressCount`로 문제 번호를 함께 저장하고, `checked`와 gN의 `fresh`가 지금 번호와 같은 답만 쓴다. 까닭은 desmos-activity-guide.md 7절. 아래 '테스트 완료' 표시는 고치기 전 코드의 것이다.
 
+**2026-12-24 고침 (역시 아직 화면에서 안 봄):** `v1`이 `3x`·`0x`·`y=3`을 막고(answer-checking.md 1절), `checked`가 누른 횟수를 되읽어 반대 표시가 스치지 않게 하고(feedback-timing.md 1절, 그래프 수식의 `n_{0}`·`N_{0}`), 비교를 `=`에서 차의 절댓값으로 바꾸고, `F'`의 프라임 앞을 띄웠다.
+
 ## 화면 공통 구성 (위에서 아래 순서)
 
 | 이름 | 종류 | 역할 |
@@ -44,7 +46,9 @@ u=p^{2}
 v=q^{2}
 L=2\max\left(p,q\right)
 s=-1000
-I=\left\{s=L:1,0\right\}
+I=\left\{\left|s-L\right|<10^{-12}\left(1+\left|L\right|\right):1,0\right\}
+n_{0}=0
+N_{0}=n_{0}
 ```
 
 ### [timer1] 보이는 대기 막대 그래프 (왼쪽 칸, 숨기지 말 것)
@@ -95,15 +99,15 @@ label:
 **tbl1 (표)** — 머리글 1칸: `장축의 길이`, 입력 행 1개
 ```
 solved = g1.number("I") = 1
-v1 = this.cellNumericValue(1,1)
-checked = isDefined(chk1.lastValue("ans")) and chk1.lastValue("n") = act1.pressCount and v1 = chk1.lastValue("ans")
+v1 = when not(isUndefined(parseEquation(this.cellContent(1,1)))) or isUndefined(this.cellNumericValue(1,1)) or isUndefined(simpleFunction(this.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(this.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(this.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(this.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise this.cellNumericValue(1,1)
+checked = g1.number("N_{0}") = chk1.pressCount and isDefined(chk1.lastValue("ans")) and chk1.lastValue("n") = act1.pressCount and v1 = chk1.lastValue("ans")
 
 resetOnChange: "${act1.pressCount}"
 disableRowChanges: true
 cellDisableEvaluation(1,1): true
 
 cellErrorMessage(1,1):
-  when isBlank(this.cellContent(1,1)) or isDefined(v1) ""
+  when isBlank(this.cellContent(1,1)) or (v1 < 1000000000 and v1 > -1000000000) ""
   otherwise "숫자로 입력하세요."
 
 cellSuffix(1,1):
@@ -117,8 +121,8 @@ correct: solved
 **chk1 (행동 버튼, tbl1 바로 아래)**
 ```
 solved = g1.number("I") = 1
-v1 = tbl1.cellNumericValue(1,1)
-bad = isBlank(tbl1.cellContent(1,1)) or isUndefined(v1)
+v1 = when not(isUndefined(parseEquation(tbl1.cellContent(1,1)))) or isUndefined(tbl1.cellNumericValue(1,1)) or isUndefined(simpleFunction(tbl1.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(tbl1.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(tbl1.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(tbl1.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise tbl1.cellNumericValue(1,1)
+bad = not(v1 < 1000000000 and v1 > -1000000000)
 
 capture("ans"): v1
 capture("n"): act1.pressCount
@@ -132,9 +136,9 @@ label:
 **note1_fb (메모)**
 ```
 solved = g1.number("I") = 1
-v1 = tbl1.cellNumericValue(1,1)
-bad = not(isBlank(tbl1.cellContent(1,1))) and isUndefined(v1)
-checked = isDefined(chk1.lastValue("ans")) and chk1.lastValue("n") = act1.pressCount and v1 = chk1.lastValue("ans")
+v1 = when not(isUndefined(parseEquation(tbl1.cellContent(1,1)))) or isUndefined(tbl1.cellNumericValue(1,1)) or isUndefined(simpleFunction(tbl1.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(tbl1.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(tbl1.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(tbl1.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise tbl1.cellNumericValue(1,1)
+bad = not(isBlank(tbl1.cellContent(1,1))) and not(v1 < 1000000000 and v1 > -1000000000)
+checked = g1.number("N_{0}") = chk1.pressCount and isDefined(chk1.lastValue("ans")) and chk1.lastValue("n") = act1.pressCount and v1 = chk1.lastValue("ans")
 
 content:
   when solved "정답입니다! ✅ 다음 화면으로 이동하세요."
@@ -147,6 +151,7 @@ content:
 ```
 rgen = randomGenerator(act1.pressCount)
 fresh = chk1.lastValue("n") = act1.pressCount
+number("n_{0}"): chk1.pressCount
 number("p"): rgen.int(2, 6)
 number("k"): rgen.int(1, 4)
 
@@ -178,9 +183,11 @@ Y=\left\{d=0:w,a^{2}\right\}
 S=2a
 s_{1}=-1000
 s_{2}=-1000
-I_{1}=\left\{s_{1}=X:1,0\right\}
-I_{2}=\left\{s_{2}=Y:1,0\right\}
+I_{1}=\left\{\left|s_{1}-X\right|<10^{-12}\left(1+\left|X\right|\right):1,0\right\}
+I_{2}=\left\{\left|s_{2}-Y\right|<10^{-12}\left(1+\left|Y\right|\right):1,0\right\}
 I=I_{1}I_{2}
+n_{0}=0
+N_{0}=n_{0}
 ```
 > c(초점 거리) 1~4, a = c + (1~3), d=0이면 초점이 x축 위, d=1이면 y축 위. 분모는 항상 양의 정수.
 
@@ -213,8 +220,8 @@ d = g2.number("d")
 S = g2.number("S")
 
 foci =
-  when d = 0 "`F(${c},\\ 0)`, `F'(-${c},\\ 0)`"
-  otherwise "`F(0,\\ ${c})`, `F'(0,\\ -${c})`"
+  when d = 0 "`F(${c},\\ 0)`, `F\\ '(-${c},\\ 0)`"
+  otherwise "`F(0,\\ ${c})`, `F\\ '(0,\\ -${c})`"
 
 content: "두 초점 ${foci}에 이르는 거리의 합이 `${S}`인 타원의 방정식을
 `\\frac{x^{2}}{a}+\\frac{y^{2}}{b}=1` 꼴로 나타낼 때, 아래 표에 `a`, `b`의 값을 입력하세요."
@@ -236,9 +243,9 @@ label:
 **tbl2 (표)** — 머리글 2칸: `a`, `b`, 입력 행 1개
 ```
 solved = g2.number("I") = 1
-v1 = this.cellNumericValue(1,1)
-v2 = this.cellNumericValue(1,2)
-checked = isDefined(chk2.lastValue("a")) and chk2.lastValue("n") = act2.pressCount and v1 = chk2.lastValue("a") and v2 = chk2.lastValue("b")
+v1 = when not(isUndefined(parseEquation(this.cellContent(1,1)))) or isUndefined(this.cellNumericValue(1,1)) or isUndefined(simpleFunction(this.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(this.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(this.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(this.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise this.cellNumericValue(1,1)
+v2 = when not(isUndefined(parseEquation(this.cellContent(1,2)))) or isUndefined(this.cellNumericValue(1,2)) or isUndefined(simpleFunction(this.cellContent(1,2), "x").evaluateAt(1)) or not(simpleFunction(this.cellContent(1,2), "x").evaluateAt(1) = simpleFunction(this.cellContent(1,2), "x").evaluateAt(2)) or isUndefined(simpleFunction(this.cellContent(1,2), "u").evaluateAt(1)) 9999999999 otherwise this.cellNumericValue(1,2)
+checked = g2.number("N_{0}") = chk2.pressCount and isDefined(chk2.lastValue("a")) and chk2.lastValue("n") = act2.pressCount and v1 = chk2.lastValue("a") and v2 = chk2.lastValue("b")
 
 resetOnChange: "${act2.pressCount}"
 disableRowChanges: true
@@ -246,10 +253,10 @@ cellDisableEvaluation(1,1): true
 cellDisableEvaluation(1,2): true
 
 cellErrorMessage(1,1):
-  when isBlank(this.cellContent(1,1)) or isDefined(v1) ""
+  when isBlank(this.cellContent(1,1)) or (v1 < 1000000000 and v1 > -1000000000) ""
   otherwise "숫자로 입력하세요."
 cellErrorMessage(1,2):
-  when isBlank(this.cellContent(1,2)) or isDefined(v2) ""
+  when isBlank(this.cellContent(1,2)) or (v2 < 1000000000 and v2 > -1000000000) ""
   otherwise "숫자로 입력하세요."
 
 cellSuffix(1,1):
@@ -267,9 +274,9 @@ correct: solved
 **chk2 (행동 버튼, tbl2 바로 아래)**
 ```
 solved = g2.number("I") = 1
-v1 = tbl2.cellNumericValue(1,1)
-v2 = tbl2.cellNumericValue(1,2)
-bad = isBlank(tbl2.cellContent(1,1)) or isUndefined(v1) or isBlank(tbl2.cellContent(1,2)) or isUndefined(v2)
+v1 = when not(isUndefined(parseEquation(tbl2.cellContent(1,1)))) or isUndefined(tbl2.cellNumericValue(1,1)) or isUndefined(simpleFunction(tbl2.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(tbl2.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(tbl2.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(tbl2.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise tbl2.cellNumericValue(1,1)
+v2 = when not(isUndefined(parseEquation(tbl2.cellContent(1,2)))) or isUndefined(tbl2.cellNumericValue(1,2)) or isUndefined(simpleFunction(tbl2.cellContent(1,2), "x").evaluateAt(1)) or not(simpleFunction(tbl2.cellContent(1,2), "x").evaluateAt(1) = simpleFunction(tbl2.cellContent(1,2), "x").evaluateAt(2)) or isUndefined(simpleFunction(tbl2.cellContent(1,2), "u").evaluateAt(1)) 9999999999 otherwise tbl2.cellNumericValue(1,2)
+bad = not(v1 < 1000000000 and v1 > -1000000000) or not(v2 < 1000000000 and v2 > -1000000000)
 
 capture("a"): v1
 capture("b"): v2
@@ -284,11 +291,11 @@ label:
 **note2_fb (메모)**
 ```
 solved = g2.number("I") = 1
-v1 = tbl2.cellNumericValue(1,1)
-v2 = tbl2.cellNumericValue(1,2)
-bad1 = not(isBlank(tbl2.cellContent(1,1))) and isUndefined(v1)
-bad2 = not(isBlank(tbl2.cellContent(1,2))) and isUndefined(v2)
-checked = isDefined(chk2.lastValue("a")) and chk2.lastValue("n") = act2.pressCount and v1 = chk2.lastValue("a") and v2 = chk2.lastValue("b")
+v1 = when not(isUndefined(parseEquation(tbl2.cellContent(1,1)))) or isUndefined(tbl2.cellNumericValue(1,1)) or isUndefined(simpleFunction(tbl2.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(tbl2.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(tbl2.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(tbl2.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise tbl2.cellNumericValue(1,1)
+v2 = when not(isUndefined(parseEquation(tbl2.cellContent(1,2)))) or isUndefined(tbl2.cellNumericValue(1,2)) or isUndefined(simpleFunction(tbl2.cellContent(1,2), "x").evaluateAt(1)) or not(simpleFunction(tbl2.cellContent(1,2), "x").evaluateAt(1) = simpleFunction(tbl2.cellContent(1,2), "x").evaluateAt(2)) or isUndefined(simpleFunction(tbl2.cellContent(1,2), "u").evaluateAt(1)) 9999999999 otherwise tbl2.cellNumericValue(1,2)
+bad1 = not(isBlank(tbl2.cellContent(1,1))) and not(v1 < 1000000000 and v1 > -1000000000)
+bad2 = not(isBlank(tbl2.cellContent(1,2))) and not(v2 < 1000000000 and v2 > -1000000000)
+checked = g2.number("N_{0}") = chk2.pressCount and isDefined(chk2.lastValue("a")) and chk2.lastValue("n") = act2.pressCount and v1 = chk2.lastValue("a") and v2 = chk2.lastValue("b")
 
 content:
   when solved "정답입니다! ✅ 다음 화면으로 이동하세요."
@@ -301,6 +308,7 @@ content:
 ```
 rgen = randomGenerator(act2.pressCount)
 fresh = chk2.lastValue("n") = act2.pressCount
+number("n_{0}"): chk2.pressCount
 number("c"): rgen.int(1, 4)
 number("m"): rgen.int(1, 3)
 number("d"): rgen.int(0, 1)
@@ -342,7 +350,9 @@ A=A_{list}\left[i\right]
 B=B_{list}\left[i\right]
 K=\frac{B}{y_{0}}
 s=-1000
-I=\left\{s=K:1,0\right\}
+I=\left\{\left|s-K\right|<10^{-12}\left(1+\left|K\right|\right):1,0\right\}
+n_{0}=0
+N_{0}=n_{0}
 ```
 > 32개 조합 모두 점이 타원 위에 있고 y절편이 정수인지 검산 완료. e_{0}, f_{0}는 0 또는 1, h, f는 점의 부호(±1). ⚠️ `e`는 데스모스에서 자연상수라 변수 이름으로 쓰면 안 됨 (2026-10-15 버그: x좌표가 2e=5.436…으로 표시됨).
 > CL에서 음수 리터럴(`-1`)을 조건 뒤에 쓰지 않으려고 그래프에서 변환.
@@ -395,15 +405,15 @@ label:
 **tbl3 (표)** — 머리글 1칸: `y절편`, 입력 행 1개
 ```
 solved = g3.number("I") = 1
-v1 = this.cellNumericValue(1,1)
-checked = isDefined(chk3.lastValue("ans")) and chk3.lastValue("n") = act3.pressCount and v1 = chk3.lastValue("ans")
+v1 = when not(isUndefined(parseEquation(this.cellContent(1,1)))) or isUndefined(this.cellNumericValue(1,1)) or isUndefined(simpleFunction(this.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(this.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(this.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(this.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise this.cellNumericValue(1,1)
+checked = g3.number("N_{0}") = chk3.pressCount and isDefined(chk3.lastValue("ans")) and chk3.lastValue("n") = act3.pressCount and v1 = chk3.lastValue("ans")
 
 resetOnChange: "${act3.pressCount}"
 disableRowChanges: true
 cellDisableEvaluation(1,1): true
 
 cellErrorMessage(1,1):
-  when isBlank(this.cellContent(1,1)) or isDefined(v1) ""
+  when isBlank(this.cellContent(1,1)) or (v1 < 1000000000 and v1 > -1000000000) ""
   otherwise "숫자로 입력하세요."
 
 cellSuffix(1,1):
@@ -417,8 +427,8 @@ correct: solved
 **chk3 (행동 버튼, tbl3 바로 아래)**
 ```
 solved = g3.number("I") = 1
-v1 = tbl3.cellNumericValue(1,1)
-bad = isBlank(tbl3.cellContent(1,1)) or isUndefined(v1)
+v1 = when not(isUndefined(parseEquation(tbl3.cellContent(1,1)))) or isUndefined(tbl3.cellNumericValue(1,1)) or isUndefined(simpleFunction(tbl3.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(tbl3.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(tbl3.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(tbl3.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise tbl3.cellNumericValue(1,1)
+bad = not(v1 < 1000000000 and v1 > -1000000000)
 
 capture("ans"): v1
 capture("n"): act3.pressCount
@@ -432,9 +442,9 @@ label:
 **note3_fb (메모)**
 ```
 solved = g3.number("I") = 1
-v1 = tbl3.cellNumericValue(1,1)
-bad = not(isBlank(tbl3.cellContent(1,1))) and isUndefined(v1)
-checked = isDefined(chk3.lastValue("ans")) and chk3.lastValue("n") = act3.pressCount and v1 = chk3.lastValue("ans")
+v1 = when not(isUndefined(parseEquation(tbl3.cellContent(1,1)))) or isUndefined(tbl3.cellNumericValue(1,1)) or isUndefined(simpleFunction(tbl3.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(tbl3.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(tbl3.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(tbl3.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise tbl3.cellNumericValue(1,1)
+bad = not(isBlank(tbl3.cellContent(1,1))) and not(v1 < 1000000000 and v1 > -1000000000)
+checked = g3.number("N_{0}") = chk3.pressCount and isDefined(chk3.lastValue("ans")) and chk3.lastValue("n") = act3.pressCount and v1 = chk3.lastValue("ans")
 
 content:
   when solved "정답입니다! ✅ 다음 단원으로 이동하세요."
@@ -447,6 +457,7 @@ content:
 ```
 rgen = randomGenerator(act3.pressCount)
 fresh = chk3.lastValue("n") = act3.pressCount
+number("n_{0}"): chk3.pressCount
 number("i"): rgen.int(1, 32)
 number("e_{0}"): rgen.int(0, 1)
 number("f_{0}"): rgen.int(0, 1)

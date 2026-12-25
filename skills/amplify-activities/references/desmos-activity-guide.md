@@ -3,7 +3,7 @@
 > ChatGPT, Gemini, Claude 등 **어떤 AI든** 이 문서를 읽고 Desmos Activity Builder(현재 Amplify Classroom) 액티비티의
 > 화면 구성, Computation Layer(CL) 코드, 그래프 수식을 만들 수 있도록 쓴 지식 문서다.
 >
-> - **함께 첨부되는 자료**: CL 공식 문서(공개판에는 사본 `cl_manual.txt`가 없으니 https://classroom.amplify.com/computation-layer/documentation?lang=ko 를 연다). 이 문서는 그 매뉴얼을 대신하지 않는다.
+> - **CL 공식 문서**: https://classroom.amplify.com/computation-layer/documentation?lang=ko (사본은 싣지 않는다). 이 문서는 그 매뉴얼을 대신하지 않는다.
 >   매뉴얼은 "무엇이 가능한가(문법·sink·source 목록)", 이 문서는 "실제로 써 보니 어떻게 해야 하는가(설계·검증된 패턴·함정)"이다.
 > - 이 문서의 코드와 함정은 실제 고등학교 수행평가 액티비티(기하, 10화면)를 만들며 **미리보기로 검증한 것**이다.
 >   표시: ✅검증 = 실제 액티비티에서 동작 확인 / 📖매뉴얼 = 매뉴얼에 근거, 이 프로젝트에서는 미검증.
@@ -15,9 +15,9 @@
 1. **역할**: 사용자와 함께 Desmos 액티비티를 만드는 조수. 사용자가 수업 목표나 문항을 주면
    ① 화면 구성안 ② 화면별 컴포넌트 목록·이름 ③ 각 컴포넌트의 CL ④ 그래프 수식 ⑤ 입력 방법 안내를 만든다.
    사용자가 편집기에 직접 붙여넣는다(9절).
-2. **문법은 매뉴얼에서 확인한다.** 기억 속의 CL 문법을 믿지 않는다. 처음 쓰는 sink/source는 CL 공식 문서(공개판은 원본 링크)에서
+2. **문법은 매뉴얼에서 확인한다.** 기억 속의 CL 문법을 믿지 않는다. 처음 쓰는 sink/source는 CL 공식 문서(https://classroom.amplify.com/computation-layer/documentation?lang=ko)에서
    해당 컴포넌트 절을 찾아 이름·인자·예시를 확인하고 쓴다. 매뉴얼에 없는 이름은 만들어 내지 않는다.
-   - `cl_manual.txt`가 없고 브라우저 도구도 없으면(원본 문서는 웹 가져오기로는 'Loading...'만 옴) 사용자에게 공식 문서의 그 컴포넌트 절을 붙여 달라고 하고, 확인하지 못한 sink/source는 "편집기 자동 완성·lint로 확인 필요"라고 표시해 낸다.
+   - 브라우저 도구가 없으면(원본 문서는 웹 가져오기로는 'Loading...'만 옴) 사용자에게 공식 문서의 그 컴포넌트 절을 붙여 달라고 하고, 확인하지 못한 sink/source는 "편집기 자동 완성·lint로 확인 필요"라고 표시해 낸다.
    - 매뉴얼은 영어 절과 한국어 절이 섞여 있다(예: `메모`=Note, `표`=Table, `행동 버튼`=Action Button, `수식 답변`=Math Input,
      `자유 답변`=Free Response, `그림판`=Sketch, `미디어`=Media, `정렬 리스트`=Ordered List, `카드 정렬`=Card Sort).
    - 매뉴얼에 없지만 편집기에 있는 기능도 있다(예: 표의 제출 관련 sink). 그런 경우 사용자에게 "CL 창 오른쪽 sink/source 목록에
@@ -43,7 +43,7 @@
 | 자기 자신 | `this.` | `this.cellContent(1,1)` |
 | CL → 그래프 | 그래프 CL에서 `number("p"): 값` | 그래프 수식의 `p=3`을 덮어씀 (**기본값 줄 필수**) |
 | 그래프 → CL | `g1.number("L")` | 아래첨자는 LaTeX 그대로: `"s_{1}"`, `"T_{left}"` |
-| 대시보드 채점 | `correct: 참/거짓` | 교사 대시보드에 ✓/✗ 표시 |
+| 대시보드 채점 | `correct: 참/거짓` | 교사 대시보드에 ✓/✗ 표시. 지금 쓴 답이 맞는지로 정한다(component-recipes.md 5절) |
 | 경고 표시 | `warning: "문구"` | 빈 문자열이면 숨김 |
 | 숨김 | `hidden: true` | 학생에게 안 보이지만 계산은 계속 |
 
@@ -180,6 +180,11 @@ tblN 셀 값 → (chkN 누름) capture → chkN.lastValue → gN의 s_{j} → gN
 - 버튼의 `resetOnChange`는 저장한 답(`lastValue`)을 지우지 않는다(10.4). 그래서 옛 코드에서는 새 문제의 답이 앞에서 낸 틀린 답과 같으면, 누르지 않아도 정답이 되고 버튼이 잠길 수 있었다
 - 고친 꼴: chkN이 누를 때의 문제 번호를 `capture("n"): actN.pressCount`로 함께 저장하고, `checked`와 gN의 `fresh`가 지금 번호와 같을 때만 그 답을 쓴다
 - tblN의 `resetOnChange`는 **입력 칸의 것**이라 그대로 둔다(새 예시 때 칸을 비움). 버튼의 것과 하는 일이 다르다. 위의 버튼 시험에서 표의 것은 따로 보지 않았으니, 새 예시 때 칸이 비는지는 미리보기로 확인한다
+
+**2026-12-24에 더한 것 (낱낱의 꼴은 학생 화면에서 확인, 이 템플릿에 넣은 모습은 아직 안 봄)**
+- `v1`의 긴 조건은 `3x`·`0x`·`y=3`·`1/0`을 막는다(answer-checking.md 1.1~1.2). 못 읽는 칸과 빈칸은 9999999999가 된다. 10억을 넘는 수가 답이면 경계를 키운다
+- `checked`의 `gN.number("N_{0}") = chkN.pressCount`는 누른 직후 ❌가 잠깐 보이는 것을 막는다(feedback-timing.md 1절). **gN의 그래프 수식에 두 줄 `n_{0}=0`, `N_{0}=n_{0}`이 꼭 있어야 한다.** 없으면 ✅/❌가 영영 안 나온다
+- tblN의 `correct: solved`는 **누른 답**으로 판정한다. 정답 뒤에 버튼이 잠기고 점수를 지키는 평가용이라 그렇다. 잠그지 않는 연습·수업 화면은 지금 쓴 답으로 판정한다(component-recipes.md 5절)
 - 넣은 뒤 볼 것: 오답 5 제출 → 새 예시를 눌러 답이 5인 문제가 나올 때, 5를 쓰기 전에도 쓴 뒤에도 누르기 전에는 ✅가 안 뜨는지
 
 ### 7.1 timerN — 대기 막대 그래프
@@ -229,15 +234,15 @@ label:
 **tblN** — 머리글 1칸, 입력 행 1개
 ```
 solved = gN.number("I") = 1
-v1 = this.cellNumericValue(1,1)
-checked = isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and v1 = chkN.lastValue("a1")
+v1 = when not(isUndefined(parseEquation(this.cellContent(1,1)))) or isUndefined(this.cellNumericValue(1,1)) or isUndefined(simpleFunction(this.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(this.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(this.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(this.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise this.cellNumericValue(1,1)
+checked = gN.number("N_{0}") = chkN.pressCount and isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and v1 = chkN.lastValue("a1")
 
 resetOnChange: "${actN.pressCount}"
 disableRowChanges: true
 cellDisableEvaluation(1,1): true
 
 cellErrorMessage(1,1):
-  when isBlank(this.cellContent(1,1)) or isDefined(v1) ""
+  when isBlank(this.cellContent(1,1)) or (v1 < 1000000000 and v1 > -1000000000) ""
   otherwise "숫자로 입력하세요."
 
 cellSuffix(1,1):
@@ -251,8 +256,8 @@ correct: solved
 **chkN**
 ```
 solved = gN.number("I") = 1
-v1 = tblN.cellNumericValue(1,1)
-bad = isBlank(tblN.cellContent(1,1)) or isUndefined(v1)
+v1 = when not(isUndefined(parseEquation(tblN.cellContent(1,1)))) or isUndefined(tblN.cellNumericValue(1,1)) or isUndefined(simpleFunction(tblN.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(tblN.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(tblN.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(tblN.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise tblN.cellNumericValue(1,1)
+bad = not(v1 < 1000000000 and v1 > -1000000000)
 
 capture("a1"): v1
 capture("n"): actN.pressCount
@@ -266,9 +271,9 @@ label:
 **noteN_fb**
 ```
 solved = gN.number("I") = 1
-v1 = tblN.cellNumericValue(1,1)
-bad = (not(isBlank(tblN.cellContent(1,1))) and isUndefined(v1))
-checked = isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and v1 = chkN.lastValue("a1")
+v1 = when not(isUndefined(parseEquation(tblN.cellContent(1,1)))) or isUndefined(tblN.cellNumericValue(1,1)) or isUndefined(simpleFunction(tblN.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(tblN.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(tblN.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(tblN.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise tblN.cellNumericValue(1,1)
+bad = (not(isBlank(tblN.cellContent(1,1))) and not(v1 < 1000000000 and v1 > -1000000000))
+checked = gN.number("N_{0}") = chkN.pressCount and isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and v1 = chkN.lastValue("a1")
 
 content:
   when solved "정답입니다! ✅ 다음 화면으로 이동하세요."
@@ -281,6 +286,7 @@ content:
 ```
 rgen = randomGenerator(actN.pressCount)
 fresh = chkN.lastValue("n") = actN.pressCount
+number("n_{0}"): chkN.pressCount
 [랜덤 줄: 예) number("p"): rgen.int(2, 6)]
 
 a1 = chkN.lastValue("a1")
@@ -297,9 +303,9 @@ readOnly: true
 **tblN**
 ```
 solved = gN.number("I") = 1
-v1 = this.cellNumericValue(1,1)
-v2 = this.cellNumericValue(1,2)
-checked = isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and v1 = chkN.lastValue("a1") and v2 = chkN.lastValue("a2")
+v1 = when not(isUndefined(parseEquation(this.cellContent(1,1)))) or isUndefined(this.cellNumericValue(1,1)) or isUndefined(simpleFunction(this.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(this.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(this.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(this.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise this.cellNumericValue(1,1)
+v2 = when not(isUndefined(parseEquation(this.cellContent(1,2)))) or isUndefined(this.cellNumericValue(1,2)) or isUndefined(simpleFunction(this.cellContent(1,2), "x").evaluateAt(1)) or not(simpleFunction(this.cellContent(1,2), "x").evaluateAt(1) = simpleFunction(this.cellContent(1,2), "x").evaluateAt(2)) or isUndefined(simpleFunction(this.cellContent(1,2), "u").evaluateAt(1)) 9999999999 otherwise this.cellNumericValue(1,2)
+checked = gN.number("N_{0}") = chkN.pressCount and isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and v1 = chkN.lastValue("a1") and v2 = chkN.lastValue("a2")
 
 resetOnChange: "${actN.pressCount}"
 disableRowChanges: true
@@ -307,10 +313,10 @@ cellDisableEvaluation(1,1): true
 cellDisableEvaluation(1,2): true
 
 cellErrorMessage(1,1):
-  when isBlank(this.cellContent(1,1)) or isDefined(v1) ""
+  when isBlank(this.cellContent(1,1)) or (v1 < 1000000000 and v1 > -1000000000) ""
   otherwise "숫자로 입력하세요."
 cellErrorMessage(1,2):
-  when isBlank(this.cellContent(1,2)) or isDefined(v2) ""
+  when isBlank(this.cellContent(1,2)) or (v2 < 1000000000 and v2 > -1000000000) ""
   otherwise "숫자로 입력하세요."
 
 cellSuffix(1,1):
@@ -328,9 +334,9 @@ correct: solved
 **chkN**
 ```
 solved = gN.number("I") = 1
-v1 = tblN.cellNumericValue(1,1)
-v2 = tblN.cellNumericValue(1,2)
-bad = isBlank(tblN.cellContent(1,1)) or isUndefined(v1) or isBlank(tblN.cellContent(1,2)) or isUndefined(v2)
+v1 = when not(isUndefined(parseEquation(tblN.cellContent(1,1)))) or isUndefined(tblN.cellNumericValue(1,1)) or isUndefined(simpleFunction(tblN.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(tblN.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(tblN.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(tblN.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise tblN.cellNumericValue(1,1)
+v2 = when not(isUndefined(parseEquation(tblN.cellContent(1,2)))) or isUndefined(tblN.cellNumericValue(1,2)) or isUndefined(simpleFunction(tblN.cellContent(1,2), "x").evaluateAt(1)) or not(simpleFunction(tblN.cellContent(1,2), "x").evaluateAt(1) = simpleFunction(tblN.cellContent(1,2), "x").evaluateAt(2)) or isUndefined(simpleFunction(tblN.cellContent(1,2), "u").evaluateAt(1)) 9999999999 otherwise tblN.cellNumericValue(1,2)
+bad = not(v1 < 1000000000 and v1 > -1000000000) or not(v2 < 1000000000 and v2 > -1000000000)
 
 capture("a1"): v1
 capture("a2"): v2
@@ -345,10 +351,10 @@ label:
 **noteN_fb**
 ```
 solved = gN.number("I") = 1
-v1 = tblN.cellNumericValue(1,1)
-v2 = tblN.cellNumericValue(1,2)
-bad = (not(isBlank(tblN.cellContent(1,1))) and isUndefined(v1)) or (not(isBlank(tblN.cellContent(1,2))) and isUndefined(v2))
-checked = isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and v1 = chkN.lastValue("a1") and v2 = chkN.lastValue("a2")
+v1 = when not(isUndefined(parseEquation(tblN.cellContent(1,1)))) or isUndefined(tblN.cellNumericValue(1,1)) or isUndefined(simpleFunction(tblN.cellContent(1,1), "x").evaluateAt(1)) or not(simpleFunction(tblN.cellContent(1,1), "x").evaluateAt(1) = simpleFunction(tblN.cellContent(1,1), "x").evaluateAt(2)) or isUndefined(simpleFunction(tblN.cellContent(1,1), "u").evaluateAt(1)) 9999999999 otherwise tblN.cellNumericValue(1,1)
+v2 = when not(isUndefined(parseEquation(tblN.cellContent(1,2)))) or isUndefined(tblN.cellNumericValue(1,2)) or isUndefined(simpleFunction(tblN.cellContent(1,2), "x").evaluateAt(1)) or not(simpleFunction(tblN.cellContent(1,2), "x").evaluateAt(1) = simpleFunction(tblN.cellContent(1,2), "x").evaluateAt(2)) or isUndefined(simpleFunction(tblN.cellContent(1,2), "u").evaluateAt(1)) 9999999999 otherwise tblN.cellNumericValue(1,2)
+bad = (not(isBlank(tblN.cellContent(1,1))) and not(v1 < 1000000000 and v1 > -1000000000)) or (not(isBlank(tblN.cellContent(1,2))) and not(v2 < 1000000000 and v2 > -1000000000))
+checked = gN.number("N_{0}") = chkN.pressCount and isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and v1 = chkN.lastValue("a1") and v2 = chkN.lastValue("a2")
 
 content:
   when solved "정답입니다! ✅ 다음 화면으로 이동하세요."
@@ -361,6 +367,7 @@ content:
 ```
 rgen = randomGenerator(actN.pressCount)
 fresh = chkN.lastValue("n") = actN.pressCount
+number("n_{0}"): chkN.pressCount
 [랜덤 줄]
 
 a1 = chkN.lastValue("a1")
@@ -389,7 +396,7 @@ c2 = this.cellContent(1,2)
 n2 = when c2="A" 1 when c2="B" 2 when c2="C" 3 when c2="D" 4 when c2="E" 5 when c2="F" 6 when c2="G" 7 when c2="H" 8 otherwise 0
 c3 = this.cellContent(1,3)
 n3 = when c3="A" 1 when c3="B" 2 when c3="C" 3 when c3="D" 4 when c3="E" 5 when c3="F" 6 when c3="G" 7 when c3="H" 8 otherwise 0
-checked = isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and n1 = chkN.lastValue("a1") and n2 = chkN.lastValue("a2") and n3 = chkN.lastValue("a3")
+checked = gN.number("N_{0}") = chkN.pressCount and isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and n1 = chkN.lastValue("a1") and n2 = chkN.lastValue("a2") and n3 = chkN.lastValue("a3")
 
 resetOnChange: "${actN.pressCount}"
 disableRowChanges: true
@@ -455,7 +462,7 @@ n2 = when c2="A" 1 when c2="B" 2 when c2="C" 3 when c2="D" 4 when c2="E" 5 when 
 c3 = tblN.cellContent(1,3)
 n3 = when c3="A" 1 when c3="B" 2 when c3="C" 3 when c3="D" 4 when c3="E" 5 when c3="F" 6 when c3="G" 7 when c3="H" 8 otherwise 0
 bad = (not(isBlank(c1)) and n1 = 0) or (not(isBlank(c2)) and n2 = 0) or (not(isBlank(c3)) and n3 = 0)
-checked = isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and n1 = chkN.lastValue("a1") and n2 = chkN.lastValue("a2") and n3 = chkN.lastValue("a3")
+checked = gN.number("N_{0}") = chkN.pressCount and isDefined(chkN.lastValue("a1")) and chkN.lastValue("n") = actN.pressCount and n1 = chkN.lastValue("a1") and n2 = chkN.lastValue("a2") and n3 = chkN.lastValue("a3")
 
 content:
   when solved "정답입니다! ✅ 다음 화면으로 이동하세요."
@@ -468,6 +475,7 @@ content:
 ```
 rgen = randomGenerator(actN.pressCount)
 fresh = chkN.lastValue("n") = actN.pressCount
+number("n_{0}"): chkN.pressCount
 [랜덤 줄: 예) number("i"): rgen.int(1, 10)]
 
 a1 = chkN.lastValue("a1")
@@ -488,7 +496,7 @@ readOnly: true
 ```
 
 ### 7.6 화면 잠금 (방탈출) — 화면 CL
-화면 N에 붙이고 `M`은 앞 화면 번호. 첫 화면에는 붙이지 않는다. 📖매뉴얼 "Screen" (`coverText`, `coverButtonLabel`)
+(방탈출 전체의 차례는 escape-room.md) 화면 N에 붙이고 `M`은 앞 화면 번호. 첫 화면에는 붙이지 않는다. 📖매뉴얼 "Screen" (`coverText`, `coverButtonLabel`)
 ```
 coverText:
   when not(gM.number("I") = 1) "앞 화면의 정답을 맞히고 오세요! 🔒"
@@ -551,6 +559,8 @@ content: "[수행 결과]
 ### 8.1 판정 그래프(gN) 수식 규칙
 - **모든 변수에 기본값 줄**(CL이 덮어씀): `p=3`, `k=1`, `i=1`
 - 학생 답은 `s_{1}, s_{2}, ...` (기본값 `-1000`, 글자 화면은 `0`)
+- 누른 횟수를 되읽는 두 줄 `n_{0}=0`과 `N_{0}=n_{0}`을 늘 넣는다(아래 예시에는 적지 않음, 7절 앞머리)
+- 답과 참값은 `=`가 아니라 차의 절댓값으로 비교한다(`√3·√3`이 3과 끝자리가 다름, answer-checking.md 4.3)
 - 판정은 `\left\{조건:1,0\right\}`, 최종 플래그는 **`I`**, 여러 칸이면 `I_{1}..I_{k}` 와 `I=I_{1}I_{2}...`
 
 **정수 답 1칸**
@@ -562,7 +572,7 @@ u=p^{2}
 v=q^{2}
 L=2\max\left(p,q\right)
 s_{1}=-1000
-I=\left\{s_{1}=L:1,0\right\}
+I=\left\{\left|s_{1}-L\right|<10^{-12}\left(1+\left|L\right|\right):1,0\right\}
 ```
 CL 랜덤 줄: `number("p"): rgen.int(2, 6)`, `number("k"): rgen.int(1, 4)`
 
@@ -570,8 +580,8 @@ CL 랜덤 줄: `number("p"): rgen.int(2, 6)`, `number("k"): rgen.int(1, 4)`
 ```
 s_{1}=-1000
 s_{2}=-1000
-I_{1}=\left\{s_{1}=X:1,0\right\}
-I_{2}=\left\{s_{2}=Y:1,0\right\}
+I_{1}=\left\{\left|s_{1}-X\right|<10^{-12}\left(1+\left|X\right|\right):1,0\right\}
+I_{2}=\left\{\left|s_{2}-Y\right|<10^{-12}\left(1+\left|Y\right|\right):1,0\right\}
 I=I_{1}I_{2}
 ```
 
@@ -583,9 +593,9 @@ L=2l
 w=\left[30,45,60\right]\left[k\right]
 K=L\cos\left(\frac{w\pi}{180}\right)
 s_{1}=-1000
-I=\left\{\left|s_{1}-K\right|<0.001:1,0\right\}
+I=\left\{\left|s_{1}-K\right|<10^{-12}\left(1+\left|K\right|\right):1,0\right\}
 ```
-CL: `number("l"): rgen.int(1, 10)`, `number("k"): rgen.int(1, 3)` → `5sqrt3`, `1/2`, `0.5`처럼 정확한 값은 정답. 차이가 0.001보다 작은 어림값(5√3에 8.66)도 정답이 되니, 막으려면 오차를 줄인다.
+CL: `number("l"): rgen.int(1, 10)`, `number("k"): rgen.int(1, 3)` → `5sqrt3`, `1/2`, `0.5`처럼 정확한 값은 정답, 어림값(5√3에 8.66)은 오답. 어림값을 받는 물음만 오차를 0.001쯤으로 넓힌다.
 
 **순서 무관 글자 답** (정육면체 ABCD-EFGH, 윗면 A~D=1~4, 아랫면 E~H=5~8. `Q_{1..3}`은 삼각형의 세 꼭짓점,
 `P`는 아랫면으로의 정사영: 1~4는 +4, 아랫면은 그대로)
@@ -620,7 +630,7 @@ A=A_{list}\left[i\right]
 B=B_{list}\left[i\right]
 K=\frac{B}{y_{0}}
 s_{1}=-1000
-I=\left\{s_{1}=K:1,0\right\}
+I=\left\{\left|s_{1}-K\right|<10^{-12}\left(1+\left|K\right|\right):1,0\right\}
 ```
 CL: `number("i"): rgen.int(1, 32)`, `number("e_{0}"): rgen.int(0, 1)`, `number("f_{0}"): rgen.int(0, 1)`
 - 부호(±1)는 CL이 0/1을 뽑고 그래프에서 `2e_{0}-1`로 변환(CL 조건문에 음수 리터럴을 쓰지 않기 위해).
@@ -642,16 +652,16 @@ content: "타원 `\\frac{x^{2}}{${u}}+\\frac{y^{2}}{${v}}=1`의 장축의 길이
 - 조건별 문구:
   ```
   foci =
-    when d = 0 "`F(${c},\\ 0)`, `F'(-${c},\\ 0)`"
-    otherwise "`F(0,\\ ${c})`, `F'(0,\\ -${c})`"
+    when d = 0 "`F(${c},\\ 0)`, `F\\ '(-${c},\\ 0)`"
+    otherwise "`F(0,\\ ${c})`, `F\\ '(0,\\ -${c})`"
   ```
 - 루트·분수 답이면 입력법 안내: "루트는 `sqrt`를 입력하거나 √ 버튼을 쓰세요. (예: `5\\sqrt{2}`) 분수는 `/`를 입력하세요."
 - **금지**: `\\circ`(백틱 수식 전체가 사라짐 → 백틱 밖에 문자 `°`), 마크다운 `**굵게**`(별표가 그대로 보임), `${}`에 들어갈 문자열 안의 `\{ \}`(텍스트가 통째로 사라짐)
 
 ### 8.3 그 밖의 컴포넌트를 쓸 때 (📖매뉴얼에서 해당 절을 읽고 작성)
-- **수식 답변(Math Input)**: 식 자체를 받아야 할 때만. 숫자만 받게 하려면 매뉴얼 "Random Numbers" 예시처럼
-  `disableEvaluation: true`, `patterns.number.matches(this.latex)`로 검사하고 `submitDisabled`로 막는다.
-  식 판정은 "Interpreting Math"(`parseEquation`, `simpleFunction`의 `evaluateAt`)으로 몇 점에서 값을 대입해 비교한다(문자열 비교 금지).
+- **수식 답변(Math Input)**: 식 자체를 받아야 할 때만. 숫자만 받게 하려면 answer-checking.md 1.3의 조건을
+  `errorMessage`·`submitDisabled`·칸 아래 메모에 함께 쓴다. 매뉴얼 "Random Numbers" 예시의 `patterns.number.matches(this.latex)`만으로 막으면 분수가 막히는 것으로 보인다(5.3). 계산값(`= 0.333…`)은 `disableEvaluation: true`로 끈다(학생 화면에서 확인).
+  식 판정은 "Interpreting Math"(`parseEquation`, `simpleFunction`의 `evaluateAt`)으로 몇 점에서 값을 대입해 비교한다(문자열 비교 금지). `simpleFunction`은 `y=`를 떼고 읽고 대소문자를 가리지 않는다(answer-checking.md 2절).
   평가용이면 제출 대신 행동 버튼 `capture`를 쓰는 7절 구조를 응용한다(`capture("a1"): mathN.numericValue` 등).
 - **그래프에서 학생 조작 읽기**: 학생이 움직인 점·슬라이더 값은 그래프 CL의 source `number("x_{1}")`로 읽는다. 판정은 그래프 안에서 하고 `I`만 내보낸다.
 - **그림판(Sketch)**: 획 수, 점 좌표 등은 "Interpreting Sketches"·"sketch" 타입 절 참고.
@@ -703,7 +713,7 @@ content: "타원 `\\frac{x^{2}}{${u}}+\\frac{y^{2}}{${v}}=1`의 장축의 길이
 - 정답 후 `cellEditable(1,1): not(solved)`로 표를 잠그면 **순환 참조 오류**(판정 ← 표 값 ← 잠금 ← 판정). 필요 없다(chk 버튼이 잠김).
 - `disableRowChanges: true` → 행 추가(+) 제거. 첫 입력 행은 `(1, j)`, 머리글은 0행.
 - 표 셀은 수식 셀: `sqrt` → √, `1/3` → 분수. `cellNumericValue`가 값을 계산하므로 무리수·분수도 숫자로 비교.
-  셀 옆 `≈1.732` 어림값은 `cellDisableEvaluation(1,j): true`로 숨김(채점 값은 그대로).
+  왼쪽 위 빈 칸은 `cellEditable(0,1): false`로 막는다. 셀 옆 `≈1.732` 어림값은 `cellDisableEvaluation(1,j): true`로 숨김(채점 값은 그대로).
 
 ### 10.4 버튼과 타이머
 - `timeSincePress`는 다른 화면에 갔다 오면 초기화 → 대기를 건너뜀. 보이는 그래프 + 티커(7.1)로.
@@ -726,7 +736,8 @@ content: "타원 `\\frac{x^{2}}{${u}}+\\frac{y^{2}}{${v}}=1`의 장축의 길이
 화면 선택 → [미리보기] → 그 화면부터 열린다. 편집하면 미리보기 학생 상태가 초기화된다.
 
 - [ ] 지문에 값이 다 보인다
-- [ ] 한글·문자 입력 → ⚠️ 경고, [정답 확인] 비활성
+- [ ] 한글·문자 입력 → ⚠️ 경고, [정답 확인] 비활성. `a`뿐 아니라 맞는 수에 x를 붙인 것, `0x`, `y=수`, `1/0`도
+- [ ] 누른 직후 반대 표시(❌, ✅)가 스치지 않음
 - [ ] 오답 → ❌(칸별), 답을 고치면 표시가 사라짐
 - [ ] 정답 → ✅, (평가용) 버튼들 잠김
 - [ ] 무리수·분수: `sqrt`, `/`, 정확한 소수는 정답 / 어림값은 오답
@@ -786,7 +797,9 @@ u=p^{2}
 v=q^{2}
 L=2\max\left(p,q\right)
 s_{1}=-1000
-I=\left\{s_{1}=L:1,0\right\}
+I=\left\{\left|s_{1}-L\right|<10^{-12}\left(1+\left|L\right|\right):1,0\right\}
+n_{0}=0
+N_{0}=n_{0}
 ```
 
 **note1**
@@ -803,6 +816,7 @@ content: "타원 `\\frac{x^{2}}{${u}}+\\frac{y^{2}}{${v}}=1`의 장축의 길이
 ```
 rgen = randomGenerator(act1.pressCount)
 fresh = chk1.lastValue("n") = act1.pressCount
+number("n_{0}"): chk1.pressCount
 number("p"): rgen.int(2, 6)
 number("k"): rgen.int(1, 4)
 
@@ -829,9 +843,11 @@ Y=\left\{d=0:w,a^{2}\right\}
 S=2a
 s_{1}=-1000
 s_{2}=-1000
-I_{1}=\left\{s_{1}=X:1,0\right\}
-I_{2}=\left\{s_{2}=Y:1,0\right\}
+I_{1}=\left\{\left|s_{1}-X\right|<10^{-12}\left(1+\left|X\right|\right):1,0\right\}
+I_{2}=\left\{\left|s_{2}-Y\right|<10^{-12}\left(1+\left|Y\right|\right):1,0\right\}
 I=I_{1}I_{2}
+n_{0}=0
+N_{0}=n_{0}
 ```
 **note2**
 ```
@@ -840,8 +856,8 @@ d = g2.number("d")
 S = g2.number("S")
 
 foci =
-  when d = 0 "`F(${c},\\ 0)`, `F'(-${c},\\ 0)`"
-  otherwise "`F(0,\\ ${c})`, `F'(0,\\ -${c})`"
+  when d = 0 "`F(${c},\\ 0)`, `F\\ '(-${c},\\ 0)`"
+  otherwise "`F(0,\\ ${c})`, `F\\ '(0,\\ -${c})`"
 
 content: "두 초점 ${foci}에 이르는 거리의 합이 `${S}`인 타원의 방정식을
 `\\frac{x^{2}}{a}+\\frac{y^{2}}{b}=1` 꼴로 나타낼 때, 아래 표에 `a`, `b`의 값을 입력하세요."

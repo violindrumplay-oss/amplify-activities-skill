@@ -1,6 +1,6 @@
 # 단추를 누른 순간 그래프가 셈한 값을 capture해 aggregate로 반에 모으는 곳을 찾는다. steps.json을 읽기만 한다.
 # 쓰는 법: python -X utf8 find_lagging_captures.py <steps.json> … [--detail] [--table]   (--detail은 capture 식, --table은 마크다운 표)
-# 까닭: 누른 순간 그래프의 셈이 덜 끝나면 앞의 값(처음에는 0)이 capture되고, 다시 누를 때까지 그대로 반에 모인다. 고치는 법은 references/gotchas.md 4절
+# 까닭: 누른 순간 그래프의 셈이 덜 끝나면 앞의 값(처음에는 0)이 capture되고, 다시 누를 때까지 그대로 반에 모인다. 고치는 법은 references/feedback-timing.md 7절
 # 잡는 것: aggregate(단추.lastValue("이름"))·history의 capture 식이 (이름 붙인 식을 거쳐서라도) 그래프의 값을 읽고, 그 값이 학생이 쓴 답에서 옴
 #   판정 = 맞았는지를 그래프에서 읽어 보냄 / 셈 = 그래프가 셈한 수를 보냄 / 되읽기 = 학생이 쓴 수를 그래프에 넣었다가 그대로 다시 읽어 보냄
 #   '단추가 기다림' = 그래프가 학생 답을 셈할 때까지 단추가 잠겨 있음. 처음 누를 때는 안전하고, 답을 고친 뒤 곧바로 누를 때만 앞의 값이 갈 수 있음

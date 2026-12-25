@@ -36,9 +36,16 @@ spec.json 예시 (screens 배열의 각 항목):
 
 새 예시 뒤의 옛 답: 버튼의 resetOnChange는 lastValue를 지우지 않으므로, chkN이 문제 번호를 capture("n")으로 함께 저장하고
 지금 번호와 같은 답만 채점한다(2026-12-23 고침. 고친 CL은 아직 화면에서 확인하지 않음).
+
+2026-12-24 고침(낱낱의 꼴은 학생 화면에서 확인, 이 생성기에 넣은 모습은 아직 안 봄):
+  - 숫자 칸은 3x·0x·y=3·1/0을 못 읽는 칸으로 본다(answer_guards.py, references/answer-checking.md 1절). 답은 10억보다 작아야 한다.
+  - 누른 직후 반대 표시가 스치지 않게 누른 횟수를 되읽는다(references/feedback-timing.md 1절). gN의 수식 끝에 n_{0}=0, N_{0}=n_{0}을 저절로 붙인다.
+    수식이 이미 그 이름을 쓰면 n_{1}, n_{2} …로 바꾼다.
 """
 import json
 import sys
+
+from answer_guards import cell, ok, value
 
 LETTERS = "ABCDEFGH"
 
@@ -82,7 +89,7 @@ coverButtonLabel: ""'''
 
 
 def _checked(n, k, var="v"):
-    parts = [f'isDefined(chk{n}.lastValue("a1"))', f'chk{n}.lastValue("n") = act{n}.pressCount'] + [f'{var}{j} = chk{n}.lastValue("a{j}")' for j in range(1, k + 1)]
+    parts = [f'g{n}.number("N_{{0}}") = chk{n}.pressCount', f'isDefined(chk{n}.lastValue("a1"))', f'chk{n}.lastValue("n") = act{n}.pressCount'] + [f'{var}{j} = chk{n}.lastValue("a{j}")' for j in range(1, k + 1)]
     return " and ".join(parts)
 
 
@@ -95,10 +102,10 @@ number("s_{{{j}}}"):
 
 def numeric_screen(n, k, random_lines, last=False, warn="숫자로 입력하세요. 한글이나 문자는 인식되지 않아요."):
     nxt = "다음 단원으로" if last else "다음 화면으로"
-    vs_this = "\n".join(f"v{j} = this.cellNumericValue(1,{j})" for j in range(1, k + 1))
-    vs_tbl = "\n".join(f"v{j} = tbl{n}.cellNumericValue(1,{j})" for j in range(1, k + 1))
+    vs_this = "\n".join(f"v{j} = {value(*cell('this', 1, j))}" for j in range(1, k + 1))
+    vs_tbl = "\n".join(f"v{j} = {value(*cell(f'tbl{n}', 1, j))}" for j in range(1, k + 1))
     errs = "\n".join(f'''cellErrorMessage(1,{j}):
-  when isBlank(this.cellContent(1,{j})) or isDefined(v{j}) ""
+  when isBlank(this.cellContent(1,{j})) or ({ok(f"v{j}")}) ""
   otherwise "숫자로 입력하세요."''' for j in range(1, k + 1))
     if k == 1:
         sufs = '''cellSuffix(1,1):
@@ -110,8 +117,8 @@ def numeric_screen(n, k, random_lines, last=False, warn="숫자로 입력하세�
   when checked and g{n}.number("I_{{{j}}}") = 1 "✅"
   when checked "❌"
   otherwise ""''' for j in range(1, k + 1))
-    bad_any = " or ".join(f"isBlank(tbl{n}.cellContent(1,{j})) or isUndefined(v{j})" for j in range(1, k + 1))
-    bad_fmt = " or ".join(f"(not(isBlank(tbl{n}.cellContent(1,{j}))) and isUndefined(v{j}))" for j in range(1, k + 1))
+    bad_any = " or ".join(f"not({ok(f'v{j}')})" for j in range(1, k + 1))
+    bad_fmt = " or ".join(f"(not(isBlank(tbl{n}.cellContent(1,{j}))) and not({ok(f'v{j}')}))" for j in range(1, k + 1))
     caps = "\n".join(f'capture("a{j}"): v{j}' for j in range(1, k + 1))
     return {
         f"act{n}": act(n, last=last),
@@ -151,6 +158,7 @@ content:
   otherwise ""''',
         f"g{n}": f'''rgen = randomGenerator(act{n}.pressCount)
 fresh = chk{n}.lastValue("n") = act{n}.pressCount
+number("n_{{0}}"): chk{n}.pressCount
 {chr(10).join(random_lines)}
 
 {_g_sinks(n, k, -1000)}
@@ -220,6 +228,7 @@ content:
   otherwise ""''',
         f"g{n}": f'''rgen = randomGenerator(act{n}.pressCount)
 fresh = chk{n}.lastValue("n") = act{n}.pressCount
+number("n_{{0}}"): chk{n}.pressCount
 {chr(10).join(random_lines)}
 
 {_g_sinks(n, k, 0)}
@@ -253,6 +262,14 @@ content: "[수행 결과]
     }, {graph_name: graph}
 
 
+def add_echo(cl, graph, n):
+    """gN 수식에 되읽기 두 줄을 붙이고, 이름이 겹치면 다른 번호로 바꾼다"""
+    q = next(c for c in range(10) if f"n_{{{c}}}" not in graph and f"N_{{{c}}}" not in graph)
+    for k in (f"g{n}", f"tbl{n}", f"note{n}_fb"):
+        cl[k] = cl[k].replace('number("n_{0}"): chk', f'number("n_{{{q}}}"): chk').replace('number("N_{0}") = chk', f'number("N_{{{q}}}") = chk')
+    return graph.rstrip("\n") + f"\nn_{{{q}}}=0\nN_{{{q}}}=n_{{{q}}}"
+
+
 def build(spec):
     cl, graphs, order = {}, {}, []
     for s in spec["screens"]:
@@ -271,7 +288,7 @@ def build(spec):
         else:
             raise ValueError(f"unknown kind {kind}")
         cl[f"note{n}"] = s["note"]
-        graphs[f"g{n}"] = s["graph"]
+        graphs[f"g{n}"] = add_echo(cl, s["graph"], n)
         cl[f"timer{n}"] = timer_cl(n)
         graphs[f"timer{n}"] = TIMER_GRAPH
         graphs[f"ticker{n}"] = TICKER.replace("DELAY", str(spec.get("delay", 20)))
