@@ -5,6 +5,7 @@
 # 한 화면만: right=None 이면 한 단. 두 단이면 cw='two-third'(왼쪽 2/3) 또는 'default'(반반)
 # 반반 화면(cw='default')의 그래프·그림판은 ratio=1 을 준다(1.34는 two-third의 넓은 쪽. gotchas.md 8절)
 # 답 칸의 막는 조건은 answer_guards.py, 누른 직후·새로 고친 직후 스치는 안내는 feedback_timing.py의 wait(S); ready(S)를 json.dump 앞에
+# 2026-12-28에 더한 것: calculator()·slider()·memo()(calculator-activity.md), gallery()(challenge-creator.md)
 # 2026-12-24에 더한 것: ratio, label(), hid(), table()의 왼쪽 위 빈 칸 막기
 # graph()와 mc(seg=True)는 readOnly: true를 넣어 대시보드 채점에서 뺀다. 정답 판정은 답 칸(표·수식)에 건다
 import json,uuid,re
@@ -65,6 +66,24 @@ def mc(alias,items,script='',seg=False,explain=False,peer=False):
     return {'multiple-choice':d}
 def sketch(alias,script,exprs=(),w=8,ratio=1.34):
     return {'sketch':{'version':2,'background':{'type':'graph'},'calculatorState':state(exprs,w,ratio=ratio),'enabledTools':{'points':False,'line':True,'pencil':True,'math':False,'text':False},'isColorPickerEnabled':False,'isClearEnabled':True,'isEraserEnabled':True,'id':U(),'alias':alias,'script':script}}
+# ---------- 식 목록이 보이는 계산기 ----------
+# shown: 학생에게 보일 것(memo, slider, ex), drawn: 비밀 폴더에 넣을 식. view=(x0,x1,y0,y1). 3D면 g3에 graph 설정을 통째로
+def memo(text): return {'type':'text','text':text}
+def slider(name,value,lo,hi,step,ms=14000,loop='PLAY_ONCE'):
+    return ex(f'{name}={value}',slider={'hardMin':True,'hardMax':True,'min':str(lo),'max':str(hi),'step':str(step),'animationPeriod':ms,'loopMode':loop})
+def calculator(alias,shown,drawn,view=(-10,10,-4.8,4.8),script='',square=False,g3=None):
+    L=[{**e,'id':f's{i}'} for i,e in enumerate(shown,1)]
+    L+=[{'type':'folder','id':'f','title':'그림','collapsed':True,'secret':True}]+[{**e,'id':f'e{i}','folderId':'f'} for i,e in enumerate(drawn,1)]
+    g=g3 or {'viewport':dict(zip(('xmin','xmax','ymin','ymax'),view)),'userLockedViewport':True,'squareAxes':square}
+    d={'exhibitMode':False,'aspectRatio':'16:9','id':U(),'alias':alias,'calculatorState':{'version':11,'randomSeed':uuid.uuid4().hex,'graph':g,'expressions':{'list':L}}}
+    if script:d['script']=script
+    return {'input/graph':d}
+# ---------- Class Gallery ----------
+# makes: 만들기 화면의 목록, solve: 풀기 화면 하나(모두 step()). script: creationAlias, preventChallengeCreationReason … step(제목,[gallery(…)],None,팁)으로 감싼다
+def gallery(makes,solve,script,alias='cc',author_skips=False):
+    d={'numResponseSteps':1,'createdAsClassGallery':True,'activityConfig':{'version':1,'steps':[*makes,solve]},'galleryThumbnail':{'type':'solid-color'},'responseThumbnail':{'type':'solid-color'},'id':U(),'alias':alias,'script':script}
+    if author_skips:d['authorSkipsResponse']=True
+    return {'challenge':d}
 def step(title,left,right,tips,script='',cw='two-third'):
     rows=lambda c:{'linearlayout':{'mainType':'rows','components':c}}
     cols=[rows(left)]+([rows(right)] if right else [])

@@ -23,6 +23,11 @@ def comps(o):
             if k == 'linearlayout':
                 for c in v.get('components', []):
                     yield from comps(c)
+            elif k == 'challenge' and isinstance(v, dict):   # Class Gallery: 안의 만들기·풀기 화면까지
+                yield k, {q: x for q, x in v.items() if q != 'activityConfig'}
+                for st in (v.get('activityConfig') or {}).get('steps', []):
+                    for q, x in comps(st.get('root', {})):
+                        yield q, {**x, '_gallery': True}
             elif isinstance(v, dict):
                 yield k, v
 
@@ -477,6 +482,15 @@ def glued(o):
     return out + (['\\,'] if '\\,' in t else [])
 
 
+def text_capture(script):                                # capture에 글을 담은 이름(수만 저장됨)
+    out = []
+    for m in re.finditer(r'(?m)^\s*capture\(\s*"([^"]+)"\s*\)\s*:(.*)$', script or ''):
+        v = re.sub(r'(=|<|>)\s*"[^"$]*"', '', m[2])
+        if re.search(r'(^|when .* )\s*\w+\.(cellContent\([^()]*\)|latex|content)\s*$', v.strip()): out.append(m[1]); continue
+        w = None
+        while w != v: w, v = v, re.sub(r'\w*\([^()]*\)', '', v)       # 함수에 넣은 글은 뺌
+        if '"' in v: out.append(m[1])
+    return out
 def check(steps):
     out, seen = [], {}
 
@@ -506,7 +520,7 @@ def check(steps):
             if kind == 'input/graph' and c.get('exhibitMode'):
                 if corr is not None:
                     add(i, who, '보기 전용 그래프의 correct는 대시보드가 무시함 → 답 칸에 걸기')
-                if sink(sc, 'readOnly') is None:
+                if sink(sc, 'readOnly') is None and not c.get('_gallery'):   # 갤러리 안은 대시보드의 ●와 상관없음
                     add(i, who, '보기 전용 그래프에 readOnly: true 없음')
             if kind == 'multiple-choice' and c.get('enforceOptionSelected') and sink(sc, 'readOnly') is None:
                 add(i, who, '처음부터 골라진 단추에 readOnly: true 없음 → 안 한 화면에도 ●')
@@ -522,6 +536,8 @@ def check(steps):
                 add(i, who, '동작하지 않은 명령(preventNextNavigationReason·playFeedback)')
             if '**' in sc:
                 add(i, who, 'CL 글에서는 **굵게**가 안 됨')
+            for n in text_capture(sc):
+                add(i, who, f'capture("{n}")에 글을 담음 → 수만 저장됨. 읽는 안내와 제출 막기가 통째로 깨짐')
             visible = ' '.join(re.findall(r'"([^"]*)"', sc))
             if kind == 'exhibit/text' and c.get('doc'):
                 for t, v in texts(json.loads(c['doc'])):
