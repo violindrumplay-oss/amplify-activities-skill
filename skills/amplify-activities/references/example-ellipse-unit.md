@@ -60,7 +60,7 @@ T_{left}=0
 T_{c}=\operatorname{ceil}\left(T_{left}\right)
 \operatorname{polygon}\left(\left(0,0.6\right),\left(T_{left},0.6\right),\left(T_{left},1.4\right),\left(0,1.4\right)\right)
 ```
-티커(Run, '학생에게 이 티커 숨기기' 체크, 재생):
+티커(Run, '학생에게 이 티커 숨기기' 체크, 재생. JSON으로 넣을 때는 `dt`를 `\operatorname{dt}`로):
 ```
 P_{last}\to P,\ T_{left}\to\left\{P>P_{last}:20,\ T_{left}>0:\max\left(T_{left}-\frac{dt}{1000},0\right),0\right\}
 ```

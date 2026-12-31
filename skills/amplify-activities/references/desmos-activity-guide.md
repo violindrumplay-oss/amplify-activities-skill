@@ -202,6 +202,7 @@ T_{c}=\operatorname{ceil}\left(T_{left}\right)
 ```
 P_{last}\to P,\ T_{left}\to\left\{P>P_{last}:20,\ T_{left}>0:\max\left(T_{left}-\frac{dt}{1000},0\right),0\right\}
 ```
+(JSON이나 `setState`로 넣을 때는 `dt`를 `\operatorname{dt}`로 쓴다. 그냥 `dt`는 멈춰 있고 오류도 안 난다)
 - 대기 시간을 바꾸려면 `:20`과 아래 `makeBounds(-1, 21, ...)`의 21(=대기+1)을 바꾼다.
 - **"학생에게 이 티커 숨기기" 체크**, 티커 아이콘을 눌러 **재생 상태로 저장**(꺼져 있으면 안 셈).
 

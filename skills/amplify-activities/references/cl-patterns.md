@@ -120,6 +120,7 @@ T_{c}=\operatorname{ceil}\left(T_{left}\right)
 ```
 P_{last}\to P,\ T_{left}\to\left\{P>P_{last}:20,\ T_{left}>0:\max\left(T_{left}-\frac{dt}{1000},0\right),0\right\}
 ```
+(JSON이나 `setState`로 넣을 때는 `dt`를 `\operatorname{dt}`로 쓴다. 그냥 `dt`는 멈춰 있고 오류도 안 난다)
 → "학생에게 이 티커 숨기기" 체크, 티커 아이콘을 눌러 재생 상태로. 새 예시를 누르면 P가 1 늘어 P>P_last → 20초 설정, 이후 매 틱 감소.
 
 ## 지문(noteN) 작성 요령
