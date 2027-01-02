@@ -5,6 +5,8 @@
 # 여기서 0건이어도 화면을 눌러 보는 시험은 한다. 못 잡는 것은 many-activities.md 3절에
 import sys, json, re, subprocess, os
 SK = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, SK)
+from number_place import 번호, 안내
 _w = sys.argv[sys.argv.index('--words') + 1] if '--words' in sys.argv else os.path.join(SK, '..', 'local', 'check_words.json')
 _r = json.load(open(_w, encoding='utf8')) if os.path.exists(_w) else {}
 NAMES, BAN = _r.get('names', []), _r.get('ban', {})
@@ -159,19 +161,25 @@ def check(a):
         for w, to in BAN.items():
             if w in txt or w in s.get('title', '') or (not gal and w in tips(s, 'teacher-moves') + tips(s, 'sample-responses')):
                 no.append(f'{where}: 쓰지 않는 말 "{w}" → {to}')
-        for m in re.finditer(r'(?m)^\s*([가-힣]{2,3})[:：] ?[“"]', txt):
+        for m in re.finditer(r'(?m)^\s*(?:\(\d\) )?([가-힣]{2,3})[:：] ?[“"]', txt):
             if NAMES and m[1] not in NAMES:
                 no.append(f'{where}: 가명 목록에 없는 이름 "{m[1]}"')
         if re.search(r'앞 화면|\d번 화면|앞에서 (?:구한|본)', txt):
             see.append(f'{where}: 앞 화면을 가리키는 말이 있음 → 이 화면만 읽어도 뜻이 서는지 봄')
         # 칸과 단추
         for c in cs:
+            for i, (k, o) in enumerate(c):       # 물음의 번호와 전체 안내의 자리 → number_place.py
+                t = doctext(o['doc']) if k == 'exhibit/text' else ''
+                if re.search(r'(?m)^\s*' + 번호, t) and any(안내.search(x) and not re.match(r'\s*' + 번호, x) for x in t.split('\n')):
+                    no.append(f'{where}: 전체 안내가 번호 붙은 물음과 같은 메모에 있음 → 맨 위 메모로 따로')
+                if re.search(r'\n\s*' + 번호, t) and not re.match(r'\s*' + 번호, t) and i + 1 < len(c) and c[i + 1][0] == 'input/text':
+                    see.append(f'{where}: 물음의 번호가 메모 중간에 있음 → 그 물음에만 쓰는 것이면 번호를 맨 앞으로, 함께 쓰는 상황이면 맨 위 메모로')
             tx = [o for k, o in c if k == 'input/text']
             if len(cs) > 1 and any(k == 'input/text' and o.get('showPeerResponses') for k, o in c[:-1]):
                 no.append(f'{where}: 두 단 화면에서 친구 답이 보이는 글 칸은 단의 맨 아래에 있어야 함(아니면 저장되면서 친구 답이 꺼짐) → 뒤의 것을 칸 위로 옮김')
             own = [o for o in tx if not o.get('showPeerResponses')]
             if len(own) > 1 and not gal and '[제출]' not in txt:
-                no.append(f'{where}: 한 단에 글 칸이 {len(own)}개인데 [제출]은 맨 아래 하나 → 첫 칸 앞에 parts의 제출안내')
+                no.append(f'{where}: 한 단에 글 칸이 {len(own)}개인데 [제출]은 맨 아래 하나 → 맨 위 메모에 parts의 제출안내')
             if re.search(r'맨 아래의 \[답변 공유\]', txt):
                 no.append(f'{where}: [답변 공유]는 칸마다 따로 있음 → "맨 아래의 [답변 공유]"라는 안내를 뺌')
             ch = next((o for cc in cols(steps[int(re.match(r'\d+', where)[0]) - 1]['root']) for k, o in cc if k == 'challenge'), None) if gal else None
@@ -243,6 +251,7 @@ def check(a):
                 for k, v in o.items():
                     if k in ('label', 'script', 'text', 'content') and isinstance(v, str):
                         for m in re.findall(r'`([^`]*)`', v):
+                            if re.search(r'\\int(?![_a-z])', m): no.append(f'{where}: 위끝과 아래끝이 없는 적분 기호는 회색 네모로 보임 → \\int_{{\\ }}^{{\\ }} — {m[:40]}')
                             if BADMQ.search(m):
                                 no.append(f'{where}: 이 수식은 통째로 빈칸이 됨(∪, ∩, ∘은 글자로 씀) — {m[:40]}')
                     elif k == 'doc' and isinstance(v, str):

@@ -75,7 +75,7 @@ x̄(`\bar{x}`)는 이름으로 쓸 수 없다(desmos.com 2D에서 오류 확인)
   Reset을 누르면 제출이 취소되어 정답 판정이 0이 되고 → 점수가 빠지고 다음 화면이 다시 잠긴다.
   → 표 아래에 **[정답 확인] 행동 버튼(chkN)**을 두고 `capture`/`lastValue`로 채점한다. (cl-patterns.md)
 - 표의 `readOnly`는 "입력 잠금"이 아니라 **"대시보드 채점에서 제외"**라는 뜻이다.
-- 정답 후 `cellEditable(1,1): not(solved)`로 잠그면 **순환 참조 오류**(판정 ← 표 값 ← 잠금 ← 판정). 잠글 필요도 없다:
+- 정답 후 `cellEditable(1,1): not(solved)`로 잠그면 **순환 참조 오류**(판정 ← 표 값 ← 잠금 ← 판정). **조건이 단추의 기록만 읽으면 잠글 수 있다:** `cellEditable(1,1): bt1.pressCount = 0`. 쓴 수도 그대로 보인다 **[학생 화면]**. 평가 화면에서는 잠글 필요가 없다:
   판정은 버튼을 누른 순간 저장된 값으로 하고, 정답 후에는 chk 버튼이 잠긴다.
 - `disableRowChanges: true`로 행 추가(+) 버튼을 없앤다.
 - **왼쪽 위 빈 칸에 글자가 써진다.** `readOnly: true`로는 안 막힌다 **[크롬북]** → 모든 표에 `cellEditable(0,1): false`
@@ -110,6 +110,8 @@ x̄(`\bar{x}`)는 이름으로 쓸 수 없다(desmos.com 2D에서 오류 확인)
 
 - 찾기: `scripts/find_loose_number_cells.py`, 막는 식 만들기: `scripts/answer_guards.py`
 - **미리 채운 표 칸을 학생이 못 고친다:** 표 JSON이 `fullyEditable:false`면 값이 든 칸은 잠긴다 **[학생 화면]** → `cellEditable(i,j): true` **[코드]**. 채워 둔 칸을 그 자리에서 고치게 하려면 JSON의 `fullyEditable: true`와 `cellEditable`을 함께 쓴다 **[학생 화면]**
+- 표의 수 칸에 `e`, `3/50`, `6*3`을 써도 `cellNumericValue`로 받는다 **[학생 화면]** → 값 대신 셈을 쓴 것을 가르지 못한다.
+- 채워 둔 칸에 치면 지워지지 않고 뒤에 덧붙는다 **[학생 화면]**.
 
 ## 4. 행동 버튼과 타이머
 

@@ -38,6 +38,7 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 | 방탈출 수행평가, 앞 화면을 맞혀야 열리는 화면 | 문항에 위계가 있을 때 | escape-room.md, design-principles.md(구조, 응답 방식, 역산·문제은행). 잠그는 코드만이면 desmos-activity-guide.md 7.6(`coverText`), 화면 안의 다음 물음만 열려면 feedback-timing.md 6절 |
 | 계산기 활동 (액티비티 안) | 식 목록의 슬라이더와 ▶를 움직이며 관찰하고 물음에 답할 때, 3D 포함 | calculator-activity.md, 3D는 component-recipes.md '3D 그래프' |
 | Class Gallery(옛 챌린지 크리에이터) | 학생이 문제를 내고 서로 풂. 한 문제의 여러 풀이를 견주거나, **학생이 글로 쓴 문제를 친구가 풀며 비평하고 검수할 때**(잘못 낸 문제가 과제가 됨) | challenge-creator.md ('먼저 고를 것: 두 가지 갤러리'부터) |
+| **설명 → 친구의 첨삭 → 반박** | 이유를 쓰는 것이 핵심이라 글 칸만 남는 내용을 친구와 주고받게 할 때. 자동 채점 없이 토의로 이어짐 | explain-and-correct.md |
 | 모아 보기 (aggregate) | 반 전체 답을 한 그래프에 | component-recipes.md 3절 '반 전체 모으기'·'반의 답이 적을 때', feedback-timing.md 4절 '반의 수'·7절(빠지는 값) |
 | 그래프 조작 활동 (점·막대 끌기) | 탐구·발견 | editor-automation.md 3~4절, gotchas.md 1·8절 |
 | 그림판·식 입력에 바로 반응하는 탐구 활동 | 학생이 그린 그림·쓴 규칙이나 식을 실행해 결과를 보여 줄 때 | component-recipes.md |
@@ -62,7 +63,7 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 2. **기존 화면 고치기:** CL은 "스크립트 열기" 버튼 순서로 열어 `getValue → 치환 → setValue`(editor-automation.md 2절), 그래프는 `setState`(같은 문서 3절), 그림은 캔버스 PNG 업로드(같은 문서 5절).
 3. **처음부터 하나씩:** 팔레트로 컴포넌트 추가 → 이름 → CL(`scripts/editor_helpers.js`의 `__apply`) → 그래프 수식(진짜 클립보드 + Ctrl+V) → browser-automation.md. 그 문서의 "컴포넌트 8개" 구성은 방탈출·연습 화면용이니 활동에 필요한 컴포넌트만 추가한다.
 - 방탈출·연습 화면의 CL은 `scripts/cl_screens.py` 생성기로 만든다(escape-room.md 3단계).
-- **파이썬으로 만들 때:** `steps_builder.py`(화면)와 `parts.py`(예상하는 점, 반 모으기, 수만 받는 칸처럼 학생 화면에서 확인한 꼴)로 짜고 `check_build.py`로 점검한다. 부품에 있는 것은 새로 짜지 않는다.
+- **파이썬으로 만들 때:** `steps_builder.py`(화면)와 `parts.py`(예상하는 점, 반 모으기, 수만 받는 칸처럼 학생 화면에서 확인한 꼴)로 짜고 `check_build.py`로 점검한다. 부품에 있는 것은 새로 짜지 않는다. 물음 번호와 전체 안내의 자리는 `number_place.py`가 맞춘다(screen-layout.md 2절).
 - 고친 결과는 작업 폴더에 남긴다(화면 JSON이나 화면별 코드 문서). 다음 수정의 기준이 된다.
 
 ## 4. 시험
@@ -141,6 +142,7 @@ description: "Desmos Activity Builder(Amplify Classroom) 액티비티를 설계�
 | scripts/editor_helpers.js | 편집기 자동화 함수(`__apply`, `__openFor`, `__clickDone`, `__clipGraph` 등) |
 | scripts/editor_batch.js | 화면의 단추와 붙여 넣기만으로 활동 만들기·견주기·바꾸기, 소개 글, 학생 계산기 켜기, 갤러리째 바꾸기, CL 경고 세기. 한 묶음은 2분 반 안쪽으로(editor-automation.md 5절) |
 | scripts/parts.py | 학생 화면에서 확인한 부품: `고르는점`, `수직선`, `세기`·`쌓은점`, `모으기`·`시도모으기`·`묶기`·`펼치기`, `표본평균`, `그래프단추`, `수아님`·`수만`, `준비됨`, `여러개`, 짧은 식 `T()`, `소개글`, `마침` |
+| scripts/number_place.py | 화면 JSON에서 전체 안내를 맨 위 메모로 빼고 (2), (3)을 물음의 맨 앞으로 옮김. (1)만의 상황인 화면은 번호로 알려 줌. `parts.마침`이 부름 |
 | scripts/check_build.py | 올리기 전 점검. 티커의 `dt`, 빈칸이 되는 수식, 친구 답 칸의 자리, 움직이지 않고 눌리는 [정하기], 겹친 이름, 되풀이되는 예시 답변 |
 | scripts/card_sort.py | 카드 정렬 JSON과 색 바탕 기준 카드 그림 만들기(card-sort.md) |
 | scripts/confirm_button.py | 갤러리 풀기 화면의 [확인] 단추, 안내, 제출 막기. 처음 확인한 답을 남김(challenge-creator.md) |

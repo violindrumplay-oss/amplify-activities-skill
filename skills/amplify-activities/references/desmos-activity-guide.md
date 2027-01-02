@@ -711,7 +711,7 @@ content: "타원 `\\frac{x^{2}}{${u}}+\\frac{y^{2}}{${v}}=1`의 장축의 길이
   Reset을 누르면 제출이 취소되어 판정이 0 → 점수가 빠지고 잠긴 화면이 다시 잠겼다 ✅검증.
   수식 답변 등 다른 제출형 컴포넌트도 `resetLabel`/`clearOnReset`(📖매뉴얼)이 있어 제출 취소가 가능하다 → 평가용 채점은 행동 버튼 `capture`로.
 - `readOnly`는 "입력 잠금"이 아니라 **"대시보드 채점에서 제외"**.
-- 정답 후 `cellEditable(1,1): not(solved)`로 표를 잠그면 **순환 참조 오류**(판정 ← 표 값 ← 잠금 ← 판정). 필요 없다(chk 버튼이 잠김).
+- 정답 후 `cellEditable(1,1): not(solved)`로 표를 잠그면 **순환 참조 오류**(판정 ← 표 값 ← 잠금 ← 판정). 평가 화면에서는 필요 없다(chk 버튼이 잠김). 꼭 잠그려면 단추의 기록만 읽는다: `bt1.pressCount = 0`.
 - `disableRowChanges: true` → 행 추가(+) 제거. 첫 입력 행은 `(1, j)`, 머리글은 0행.
 - 표 셀은 수식 셀: `sqrt` → √, `1/3` → 분수. `cellNumericValue`가 값을 계산하므로 무리수·분수도 숫자로 비교.
   왼쪽 위 빈 칸은 `cellEditable(0,1): false`로 막는다. 셀 옆 `≈1.732` 어림값은 `cellDisableEvaluation(1,j): true`로 숨김(채점 값은 그대로).
@@ -780,7 +780,7 @@ content: "타원 `\\frac{x^{2}}{${u}}+\\frac{y^{2}}{${v}}=1`의 장축의 길이
 - [ ] 메모의 LaTeX 역슬래시 두 번, `\\circ`·`**`·`${}` 안 `\{` 없음, 메모는 값을 읽기만
 - [ ] CL 조건문 바로 뒤에 음수 리터럴 없음
 - [ ] `N`이 전부 실제 화면 번호로 바뀜
-- [ ] 평가용에서 `submitted` 채점, `timeSincePress` 대기, `cellEditable` 잠금, 객관식을 쓰지 않음
+- [ ] 평가용에서 `submitted` 채점, `timeSincePress` 대기, 표 값을 읽는 `cellEditable` 잠금, 객관식을 쓰지 않음
 - [ ] 점수 화면의 문항 수·배점·만점이 사용자가 정한 값과 같음
 
 ---

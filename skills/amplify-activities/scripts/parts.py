@@ -7,7 +7,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
 from steps_builder import *
 import confirm_button as cb          # 갤러리 풀기의 [확인]
 PUR, RED, LIGHT, PALE = '#6042a6', '#c92a2a', '#adb5bd', '#ff8787'
-제출안내 = '(1)과 (2)에 모두 답한 뒤 맨 아래의 [제출]을 누르시오.'          # 친구 답이 안 보이는 칸(끝 화면)
+제출안내 = '(1)과 (2)에 모두 답한 뒤 맨 아래의 [제출]을 누르시오.'          # 친구 답이 안 보이는 칸(끝 화면). 마침이 맨 위 메모로 옮김
 # 친구 답이 보이는 칸(peer=True)은 칸마다 [답변 공유]가 따로 있음(학생 화면에서 봄) → 안내를 쓰지 않음
 설명칸안내 = '이 칸에 [제출]이 보여도 누르지 않아도 된다.'      # 갤러리의 글 칸(만들기, 풀기). [제출]은 때에 따라 보이기도 안 보이기도 함
 
@@ -20,6 +20,13 @@ def 말(script):
 def 그림판():
     """풀이용 흰 그림판. 무엇을 쓰라는 글을 꼭 함께 둠"""
     return {'sketch': {'version': 2, 'background': {'type': 'blank'}, 'enabledTools': {'points': False, 'line': True, 'pencil': True, 'math': True, 'text': True}, 'isColorPickerEnabled': True, 'isClearEnabled': True, 'isEraserEnabled': True, 'id': U()}}
+
+
+def 바탕그림판(g):
+    """그래프 부품(그림, graph)이 만든 것을 그림판의 바탕으로. 정사각형이라 낮은 화면에서는 아래가 처음에 안 보임 → ymin을 넉넉히"""
+    o = g['input/graph']; k = 그림판()['sketch']
+    k.update({'background': {'type': 'graph'}, 'calculatorState': o['calculatorState'], 'alias': o['alias']})
+    return {'sketch': k}
 
 
 def 고르기(alias, items, script=''):
@@ -169,8 +176,9 @@ def T(s):
     return re.sub(r'\|([^|]*)\|', r'\\left|\1\\right|', s)
 
 
-def 마침(no, title, blurb, steps, out='.'):
-    """활동.json과 학생글.md를 쓰고 점검을 돌림. '막음'이 있으면 올리지 않음"""
+def 마침(no, title, blurb, steps, out='.', 따로=()):
+    """활동.json과 학생글.md를 쓰고 점검을 돌림. '막음'이 있으면 올리지 않음. 따로: (1)의 상황을 (2)에서 쓰지 않는 화면 번호"""
+    import number_place; number_place.고침(steps, 따로)
     import subprocess
     a = {'no': no, 'title': title, 'blurb': blurb, 'steps': steps}; p = os.path.join(out, '활동.json')
     json.dump([a], open(p, 'w', encoding='utf8'), ensure_ascii=False)
